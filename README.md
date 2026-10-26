@@ -1,2 +1,2 @@
-# 3rd-Semester-Project---ZX-Spectrum
+# 3rd-Semester-Project-ZX-Spectrum
 Semester Project :)
