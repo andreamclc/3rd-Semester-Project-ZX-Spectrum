@@ -104,8 +104,11 @@ body {
 
 header {
   background-color: black;
+  opacity: 50%;
   color: #6ab637;
-  padding: 20px;
+  font-size: xx-large;
+  border-radius: 75px;
+  padding: 5px;
   text-align: center;
 }
 
@@ -119,7 +122,10 @@ main {
 footer {
   margin-top: auto;
   background-color: black;
+  opacity: 50%;
   color: #6ab637;
+  border-radius: 75px;
+  font-weight: bold;
   padding: 20px;
   text-align: center;
 }
@@ -132,7 +138,7 @@ footer {
   top: 0;
   left: 0;
   background-color: black;
-  opacity: 90%; /* Bumped up slightly from 50% so links are easier to read */
+  opacity: 50%; /* Bumped up slightly from 50% so links are easier to read */
   overflow-x: hidden;
   padding-top: 60px;
   transition: 0.5s;
@@ -145,6 +151,7 @@ footer {
   text-decoration: none;
   font-size: 25px;
   color: #6ab637;
+  opacity: 100%;
   display: block;
   transition: 0.3s;
 }
@@ -195,8 +202,9 @@ footer {
 
 /* Set a style for all buttons */
 button {
-  background-color: #5ea50d;
-  color: black;
+  background-color: black;
+  color: #6ab637;
+  opacity: 50%;
   font-weight: bold;
   padding: 14px 20px;
   margin: 8px 0;
