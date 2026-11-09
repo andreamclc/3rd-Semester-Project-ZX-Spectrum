@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Desk;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +16,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+         User::create([
+        'name' => 'Admin', 'email' => 'admin@example.com',
+        'password' => 'password', 'role' => 'admin',
+        'sitting_mm' => 720, 'standing_mm' => 1100,
+    ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        Desk::create(['name' => 'Desk 1']);
+        Desk::create(['name' => 'Desk 2']);
     }
 }

@@ -17,6 +17,9 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['manager', 'cleaning', 'client', 'admin']) -> default('client');//roles for the accounts 
+            $table->unsignedinteger('standing_mm')-> nullable();
+            $table->unsignedinteger('sitting_mm')-> nullable();
             $table->rememberToken();
             $table->timestamps();
         });
