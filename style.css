@@ -1,7 +1,8 @@
 /* Apply background to HTML root as well to stop the browser's white flash */
 html {
   background-color: #100e0b;
-  color-scheme: dark; /* Tells the browser this is a dark-themed site */
+  color-scheme: dark;
+  /* Tells the browser this is a dark-themed site */
 }
 
 * {
@@ -15,11 +16,15 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #100e0b;
+  background-image: url("Vivid Blue Sky Over Rolling Meadow.png");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: #6ab637;
   font-family: Arial, sans-serif;
   overflow-x: hidden;
-  
+
   /* Adds a smooth 0.2s fade-in when switching pages to mask any remaining flicker */
   animation: fadeIn 0.2s ease-in-out;
 }
@@ -28,78 +33,10 @@ body {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
-}
-
-/* Digital Rain - Aura (mesh) */
-
-.aura-bg {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* Layer 1 - screen */
-.aura-layer-1 {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 30% 20%, rgba(34, 197, 94, 0.7) 0%, transparent 45%);
-  mix-blend-mode: screen;
-  filter: blur(188px);
-  transform: translateZ(0);
-  will-change: transform;
-  pointer-events: none;
-}
-
-/* Layer 2 - screen */
-.aura-layer-2 {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 70% 35%, rgba(16, 185, 129, 0.5) 0%, transparent 40%);
-  mix-blend-mode: screen;
-  filter: blur(200px);
-  transform: translateZ(0);
-  will-change: transform;
-  pointer-events: none;
-}
-
-/* Layer 3 - screen */
-.aura-layer-3 {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 45% 70%, rgba(6, 182, 212, 0.4) 0%, transparent 50%);
-  mix-blend-mode: screen;
-  filter: blur(175px);
-  transform: translateZ(0);
-  will-change: transform;
-  pointer-events: none;
-}
-
-/* Layer 4 - overlay */
-.aura-layer-4 {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 80% 80%, rgba(132, 204, 22, 0.2) 0%, transparent 30%);
-  mix-blend-mode: overlay;
-  filter: blur(138px);
-  transform: translateZ(0);
-  will-change: transform;
-  pointer-events: none;
-}
-
-/* Content wrapper - sits above absolute layers and handles the page layout */
-.aura-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  width: 100%;
 }
 
 header {
@@ -134,11 +71,13 @@ footer {
   height: 100%;
   width: 0;
   position: fixed;
-  z-index: 10; /* Set higher than aura-content so it sits cleanly on top */
+  z-index: 10;
+  /* Set higher than aura-content so it sits cleanly on top */
   top: 0;
   left: 0;
   background-color: black;
-  opacity: 50%; /* Bumped up slightly from 50% so links are easier to read */
+  opacity: 50%;
+  /* Bumped up slightly from 50% so links are easier to read */
   overflow-x: hidden;
   padding-top: 60px;
   transition: 0.5s;
@@ -192,7 +131,9 @@ footer {
 }
 */
 
-.bar1, .bar2, .bar3 {
+.bar1,
+.bar2,
+.bar3 {
   width: 35px;
   height: 5px;
   background-color: #6ab637;

@@ -2,7 +2,7 @@
 
 Website design:
 
-- photos (we search for the field)
+- photos (we search for the field) - WE FOUND THE FIELD
 - more detailed buttons
 - login page
 - better design

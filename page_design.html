@@ -1,38 +1,27 @@
-<!-- nav-bg.html -->
-<div class="aura-bg">
-    <div class="aura-layer-1"></div>
-    <div class="aura-layer-2"></div>
-    <div class="aura-layer-3"></div>
-    <div class="aura-layer-4"></div>
+<!-- Sidenav (No more 'x' button inside) -->
+<div id="mySidenav" class="sidenav">
+    <a href="index.html">Home</a>
+    <a href="desks.html">Desks</a>
+    <a href="memberships.html">Memberships</a>
+    <a href="aboutus.html">About&nbspUs</a>
+    <a href="faqs.html">FAQs</a>
+    <a href="contact.html">Contact</a>
+</div>
 
-    <div class="aura-content">
-        <!-- Sidenav (No more 'x' button inside) -->
-        <div id="mySidenav" class="sidenav">
-            <a href="index.html">Home</a>
-            <a href="desks.html">Desks</a>
-            <a href="memberships.html">Memberships</a>
-            <a href="aboutus.html">About&nbspUs</a>
-            <a href="faqs.html">FAQs</a>
-            <a href="contact.html">Contact</a>
+<div class="horizontal">
+    <!-- Menu Button with a class to control its sliding movement -->
+    <div class="menu-trigger" onclick="toggleNav()">
+        <div class="container" onclick="myFunction(this)">
+            <div class="bar1"></div>
+            <div class="bar2"></div>
+            <div class="bar3"></div>
         </div>
+    </div>
 
-        <div class="horizontal">
-            <!-- Menu Button with a class to control its sliding movement -->
-            <div class="menu-trigger" onclick="toggleNav()">
-                <div class="container" onclick="myFunction(this)">
-                    <div class="bar1"></div>
-                    <div class="bar2"></div>
-                    <div class="bar3"></div>
-                </div>
-            </div>
+    <div class="login">
+        <button>Login</button>
+    </div>
+</div>
 
-            <div class="login">
-                <button>Login</button>
-            </div>
-        </div>
-
-        <!-- Placeholder where your unique page content will be injected -->
-        <div id="page-content-slot"></div>
-
-    </div><!-- /.aura-content -->
-</div><!-- /.aura-bg -->
+<!-- Placeholder where your unique page content will be injected -->
+<div id="page-content-slot"></div>
