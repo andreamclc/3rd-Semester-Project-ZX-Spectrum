@@ -1,6 +1,3 @@
-// ==================== TV SHOW DIARY ====================
-console.log("Diary Javascript Loaded");
-
 /* Set the width of the side navigation to 250px and the left margin of the page content to 250px */
 function openNav() {
   document.getElementById("mySidenav").style.width = "250px";
