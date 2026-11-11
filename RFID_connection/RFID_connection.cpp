@@ -12,6 +12,22 @@ SDA (SS) -> GPIO 17 (Pin 22)
 SCK -> GPIO 18 (Pin 24)
 MOSI -> GPIO 19 (Pin 25)
 MISO -> GPIO 16 (Pin 21)
+
+(these 2 should be chnged according to componets on Pico board)
+Green LED - Pin 6
+Red LED - Pin 7
+*/
+
+/*
+Blank Card - 73 E7 E8 FC
+Chip - 93 B0 E8 F6
+
+Andrea - 6B 41 20 51
+Bianka - 2B 5D 30 51
+Claudiu - 9B 1F B1 4C
+Gosia - 0B BE 8F 50
+Martina - 7B A7 A1 50
+Vlad - 
 */
 
 constexpr uint8_t RST_PIN = 9;   // GPIO 9
@@ -21,7 +37,7 @@ constexpr uint8_t LED_PIN_NOT_AUTHORISED = 7;   // Red LED
 
 MFRC522 mfrc522(SS_PIN, RST_PIN);
 
-byte authorisedCards[][4] = {{0x32,0xD7,0x0F,0x2B}};  // approved tags
+byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
 byte readcard[4];  // current read tag
 
 
@@ -37,7 +53,7 @@ int getid() {
     }
 
     // Print UID in Hex format
-    Serial.print(F("Card UID:"));
+    Serial.print(F("\nCard UID:"));
     for (byte i = 0; i < mfrc522.uid.size; i++) {
         Serial.print(mfrc522.uid.uidByte[i] < 0x10 ? " 0" : " ");
         Serial.print(mfrc522.uid.uidByte[i], HEX);
@@ -48,6 +64,7 @@ int getid() {
         readcard[i] = mfrc522.uid.uidByte[i]; //storing the UID of the tag in readcard
         Serial.print(readcard[i], HEX);
     }
+    Serial.print(" ");
 
     return true;
 }
