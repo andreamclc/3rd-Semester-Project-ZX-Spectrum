@@ -1,8 +1,6 @@
 /* Apply background to HTML root as well to stop the browser's white flash */
 html {
   background-color: #100e0b;
-  color-scheme: dark;
-  /* Tells the browser this is a dark-themed site */
 }
 
 * {
@@ -16,7 +14,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-image: url("../Vivid Blue Sky Over Rolling Meadow.png");
+  background-image: url("../Images/Vivid Blue Sky Over Rolling Meadow.png");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
