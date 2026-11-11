@@ -15,7 +15,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-image: url("Vivid Blue Sky Over Rolling Meadow.png");
+  background-image: url("../Vivid Blue Sky Over Rolling Meadow.png");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
