@@ -1,0 +1,108 @@
+/*
+ * Shared page wrapper for the Figma-generated pages (hand-written, not generated).
+ * The design itself lives in the generated files next to this one.
+ */
+/* Fonts used in the Figma file, bundled so the pages work offline (SIL OFL 1.1). */
+@font-face {
+  font-family: "Orbitron";
+  src: url("../fonts/orbitron-variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Figma sizes include padding, so the generated CSS expects border-box (as in the plugin's preview). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  /* The meadow photo that was the background fill of every Figma frame. */
+  background: #4f8fd6 url("../../Images/figma-background.jpg") center / cover no-repeat fixed;
+  display: flex;
+}
+
+/* Each page is one Figma frame (1440px wide): keep it centred on wider screens,
+   and let narrower screens scroll instead of squeezing it. */
+body > [data-layer] {
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+/* Figma sizes a text box from the text's own font. Browsers also reserve room for the
+   default 16px font on every line, which makes small text taller than in Figma and pushes
+   content out of its panels. All generated text is in <span>s that set their own font-size. */
+[data-layer] {
+  font-size: 0;
+}
+
+/* Everything figma-nav.js makes clickable. */
+[data-link] {
+  cursor: pointer;
+}
+[data-link]:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* Side menu: in Figma it sits just left of the page, so it is hidden until it slides in. */
+[data-layer="menu-panel"] {
+  visibility: hidden;
+  z-index: 10;
+  transition: transform 0.25s ease, visibility 0.25s;
+}
+body.menu-open [data-layer="menu-panel"] {
+  visibility: visible;
+  transform: translateX(470px);
+}
+
+/* Logged-out home page: the menu button folds the menu away. */
+body.sidenav-collapsed [data-layer="sidenav"] {
+  visibility: hidden;
+}
+body.sidenav-collapsed [data-layer="sidenav"] [data-layer="menu-button"] {
+  visibility: visible;
+}
+
+/* Real text fields that figma-nav.js puts inside the Figma input boxes. */
+[data-layer$="-input"] input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: white;
+}
+[data-layer$="-input"] input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+/* Orbitron draws password dots very small, so typed passwords use Inter. */
+[data-layer$="-input"] input[type="password"]:not(:placeholder-shown) {
+  font-family: "Inter", sans-serif !important;
+  letter-spacing: 2px !important;
+}
+[data-layer$="-input"]:focus-within {
+  outline: 2px solid rgba(255, 255, 255, 0.95);
+}
+[data-layer$="-input"].field-error {
+  outline: 2px solid #ff6b6b;
+}
