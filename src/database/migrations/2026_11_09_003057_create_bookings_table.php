@@ -18,6 +18,8 @@ return new class extends Migration
             $table->dateTime('starts_at');
             $table->dateTime('ends_at')->nullable(); //decided to make this one nullable cuz maybe the customer wants the desk for a unspecified time customer always right
             $table->enum('status', ['active', 'cancelled', 'completed' ]) -> default('active');
+            $table->index(['desk_id', 'status', 'starts_at', 'ends_at'], 'bookings_desk_overlap_idx'); //indexes for the queries that will run the most
+            $table->index(['user_id', 'status'], 'bookings_user_status_idx');
             $table->timestamps();
         });
     }
