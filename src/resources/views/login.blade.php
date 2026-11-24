@@ -13,6 +13,7 @@
         <h1 class="pill">Login</h1>
 
         <form method="post" class="panel form" id="login-form">
+            @csrf
             <div class="fields">
                 <label for="email">Email</label>
                 <input type="email" placeholder="Enter Email" id="email" name="email" required>

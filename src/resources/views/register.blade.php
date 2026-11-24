@@ -13,7 +13,11 @@
         <h1 class="pill">Register</h1>
 
         <form method="post" class="panel form" id="register-form">
+            @csrf
             <div class="fields">
+                <label for="name">Name</label>
+                <input type="name" placeholder="Enter Name" id="name" name="name" required>
+
                 <label for="email">Email</label>
                 <input type="email" placeholder="Enter Email" id="email" name="email" required>
 
