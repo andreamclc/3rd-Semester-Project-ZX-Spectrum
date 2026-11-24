@@ -28,6 +28,14 @@ set(PICO_BOARD pico_w CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
+include(FetchContent)
+FetchContent_Declare(
+  fmt
+  GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+  GIT_TAG        10.2.1
+)
+FetchContent_MakeAvailable(fmt)
+
 project(RFID_connection C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
@@ -35,7 +43,7 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(RFID_connection RFID_connection.cpp )
+add_executable(RFID_connection RFID_connection.cpp http_client.cpp)
 
 pico_set_program_name(RFID_connection "RFID_connection")
 pico_set_program_version(RFID_connection "0.1")
@@ -57,6 +65,9 @@ target_include_directories(RFID_connection PRIVATE
 target_link_libraries(RFID_connection 
         SPI
         MFRC522
+        pico_cyw43_arch_lwip_threadsafe_background
+        pico_cyw43_arch_lwip_poll
+        lwip_tcp
         )
 
 pico_add_extra_outputs(RFID_connection)

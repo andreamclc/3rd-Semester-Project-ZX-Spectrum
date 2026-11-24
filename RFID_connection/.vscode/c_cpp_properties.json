@@ -8,7 +8,8 @@
         {
             "name": "PlatformIO",
             "includePath": [
-                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection",
+                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/src",
+                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/ArduinoJson/src",
                 "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/MFRC522/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/SPI/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040",
@@ -177,7 +178,8 @@
             "browse": {
                 "limitSymbolsToIncludedHeaders": true,
                 "path": [
-                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection",
+                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/src",
+                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/ArduinoJson/src",
                     "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/MFRC522/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/SPI/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040",
@@ -351,6 +353,7 @@
                 "USBD_MAX_POWER_MA=250",
                 "PICO_CYW43_SUPPORTED=1",
                 "CYW43_PIN_WL_DYNAMIC=1",
+                "ARDUINO_RASPBERRY_PI_PICO_W",
                 "CFG_TUSB_MCU=OPT_MCU_RP2040",
                 "CFG_TUSB_OS=OPT_OS_PICO",
                 "CYW43_DEFAULT_PIN_WL_CLOCK=29u",
