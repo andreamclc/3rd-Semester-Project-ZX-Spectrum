@@ -22,4 +22,4 @@ composer install
 php artisan key:generate
 php artisan serve
 ```
-then open http://localhost:8000
+then open http://127.0.0.1:8000 (localhost is slow on windows)
