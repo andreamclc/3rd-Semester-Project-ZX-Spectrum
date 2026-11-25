@@ -64,9 +64,14 @@ Artisan::command('desks:read', function (DeskClient $client) {
             $desk->current_height = $height;
         }
 
+        // for staff and reports
+        $desk->status = $data['state']['status'];
+        $desk->activations = $data['usage']['activationsCounter'];
+        $desk->sit_stands = $data['usage']['sitStandCounter'];
+
         $desk->last_seen_at = now();
         $desk->save();
     }
-})->purpose('Read the desk heights from the simulator');
+})->purpose('Read the desk heights and usage from the simulator');
 
 Schedule::command('desks:read')->everyFiveSeconds();
