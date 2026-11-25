@@ -4,8 +4,15 @@
 
 @section('content')
 <div class="panel">
-    <h1 class="title">Home</h1>
-    <p class="intro">Book a LINAK sit-stand desk, set your height and get to work.</p>
+    <div class="home-heading">
+        <div class="home-copy">
+            <h1 class="title">Home</h1>
+            <p class="intro">Book a LINAK sit-stand desk, set your height and get to work.</p>
+        </div>
+        <div class="card home-gif-card">
+            <img class="model-gif" src="/images/gif.gif" alt="model gif">
+        </div>
+    </div>
 
     <section class="card split">
         <div class="info">

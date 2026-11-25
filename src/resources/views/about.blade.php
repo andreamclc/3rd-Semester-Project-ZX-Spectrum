@@ -8,7 +8,7 @@
 
     <section class="grid-3">
         <article class="card member">
-            <span class="avatar"></span>
+            <span class="avatar red"></span>
             <h2>Andreea</h2>
             <p>Frontend, Backend, Report</p>
         </article>
@@ -18,7 +18,7 @@
             <p>Frontend, Backend, Report</p>
         </article>
         <article class="card member">
-            <span class="avatar orange"></span>
+            <span class="avatar pink"></span>
             <h2>Gosia</h2>
             <p>Frontend, Backend, Report</p>
         </article>
