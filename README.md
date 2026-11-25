@@ -12,7 +12,7 @@ docker compose exec app php artisan migrate --seed
 ```
 composer install takes a few minutes the first time.
 
-website: http://localhost:8080, phpmyadmin: http://localhost:8081, stop with `docker compose down`
+website: http://127.0.0.1:8080, phpmyadmin: http://127.0.0.1:8081, stop with `docker compose down`
 
 ## only the pages (faster for ui work)
 ```
