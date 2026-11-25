@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Desk;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class DeskClient
@@ -30,15 +31,19 @@ class DeskClient
         return $response->throw()->json();
     }
 
-    // null if the desk is off
+    // null if off or down
     public function moveTo(Desk $desk, int $mm): ?int
     {
         // keep within limits
         $mm = max($desk->min_height, min($mm, $desk->max_height));
 
-        $response = Http::timeout(3)->put($this->url() . '/' . $desk->linak_id . '/state', [
-            'position_mm' => $mm,
-        ]);
+        try {
+            $response = Http::timeout(3)->put($this->url() . '/' . $desk->linak_id . '/state', [
+                'position_mm' => $mm,
+            ]);
+        } catch (ConnectionException $e) {
+            return null;
+        }
 
         if ($response->notFound()) {
             return null;
