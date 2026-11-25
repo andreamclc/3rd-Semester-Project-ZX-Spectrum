@@ -18,7 +18,7 @@
             <a href="/memberships">Memberships</a>
             <a href="/about">About&nbsp;Us</a>
             <a href="/faqs">FAQs</a>
-            <a href="/" class="only-logged-in" onclick="logOut()">Log out</a>
+            <a href="/" class="only-logged-in" onclick="logOut(event)">Log out</a>
             <div class="card sidenav-photo-card">
                 <img class="sidenav-photo" src="/images/zxspectrum.png" alt="ZX Spectrum">
             </div>
