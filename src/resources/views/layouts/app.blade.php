@@ -12,10 +12,7 @@
     <div class="page">
 
         <!-- menu -->
-        <nav class="sidenav">
-            <button class="menu-trigger" type="button" onclick="toggleNav()" aria-label="Close the menu">
-                <span></span><span></span><span></span>
-            </button>
+        <nav id="site-navigation" class="sidenav">
             <a href="/">Home</a>
             <a href="/desks">Desks</a>
             <a href="/memberships">Memberships</a>
@@ -25,7 +22,7 @@
         </nav>
 
         <div class="horizontal">
-            <button class="menu-trigger" type="button" onclick="toggleNav()" aria-label="Open the menu">
+            <button class="menu-trigger" type="button" onclick="toggleNav()" aria-label="Open the menu" aria-controls="site-navigation" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
             <a class="button login-button only-logged-out" href="/login">Login</a>
