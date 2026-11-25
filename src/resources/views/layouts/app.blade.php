@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
-<body>
+<body class="@auth logged-in @else logged-out @endauth">
     <div class="page">
 
         <!-- menu -->
@@ -18,8 +18,11 @@
             <a href="/memberships">Memberships</a>
             <a href="/about">About&nbsp;Us</a>
             <a href="/faqs">FAQs</a>
-            <a href="/" class="only-logged-in" onclick="logOut()">Log out</a>
+            <a href="/" class="only-logged-in" onclick="logOut(event)">Log out</a>
         </nav>
+        <form id="logout-form" method="POST" action="{{ route('logout') }}" hidden>
+            @csrf
+        </form>
 
         <div class="horizontal">
             <button class="menu-trigger" type="button" onclick="toggleNav()" aria-label="Open the menu" aria-controls="site-navigation" aria-expanded="false">

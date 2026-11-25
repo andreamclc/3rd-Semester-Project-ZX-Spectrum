@@ -15,14 +15,22 @@
         <form method="post" class="panel form" id="register-form">
             @csrf
             <div class="fields">
+                @if ($errors->any())
+                    <div role="alert">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
+
                 <label for="name">Name</label>
-                <input type="name" placeholder="Enter Name" id="name" name="name" required>
+                <input type="text" placeholder="Enter Name" id="name" name="name" value="{{ old('name') }}" required>
 
                 <label for="email">Email</label>
-                <input type="email" placeholder="Enter Email" id="email" name="email" required>
+                <input type="email" placeholder="Enter Email" id="email" name="email" value="{{ old('email') }}" required>
 
                 <label for="password">Password</label>
-                <input type="password" placeholder="Enter Password" id="password" name="password" required>
+                <input type="password" placeholder="Enter Password" id="password" name="password" minlength="8" required>
 
                 <label for="password_confirmation">Repeat Password</label>
                 <input type="password" placeholder="Repeat Password" id="password_confirmation" name="password_confirmation" required>

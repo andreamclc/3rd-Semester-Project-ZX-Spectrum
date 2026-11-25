@@ -8,7 +8,6 @@ Route::view('/desks', 'desks');
 Route::view('/memberships', 'memberships');
 Route::view('/about', 'about');
 Route::view('/faqs', 'faqs');
-Route::view('/my-desk', 'my-desk');
 Route::view('/purchase', 'purchase');
 Route::view('/settings', 'settings');
 
@@ -20,7 +19,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Protected routes (login required)
 Route::middleware('auth')->group(function () {
+    Route::view('/my-desk', 'my-desk')->name('my-desk');
     Route::view('/homelogin', 'dashboard')->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

@@ -15,8 +15,16 @@
         <form method="post" class="panel form" id="login-form">
             @csrf
             <div class="fields">
+                @if ($errors->any())
+                    <div role="alert">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
+
                 <label for="email">Email</label>
-                <input type="email" placeholder="Enter Email" id="email" name="email" required>
+                <input type="email" placeholder="Enter Email" id="email" name="email" value="{{ old('email') }}" required>
 
                 <label for="password">Password</label>
                 <input type="password" placeholder="Enter Password" id="password" name="password" required>
