@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('desks', function (Blueprint $table) {
-            // id of the desk in the simulator, like "cd:fb:1a:53:fb:e6"
+            // simulator desk id
             $table->string('linak_id', 17)->nullable()->unique()->after('name');
         });
     }

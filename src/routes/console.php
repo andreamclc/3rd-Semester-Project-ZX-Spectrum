@@ -17,7 +17,7 @@ Artisan::command('desks:sync', function (DeskClient $client) {
             continue;
         }
 
-        // already linked, otherwise the next desk without a simulator id
+        // linked desk or next free one
         $desk = Desk::where('linak_id', $id)->first()
             ?? Desk::whereNull('linak_id')->orderBy('id')->first();
 
@@ -27,6 +27,9 @@ Artisan::command('desks:sync', function (DeskClient $client) {
         }
 
         $desk->linak_id = $id;
+        // simulator range
+        $desk->min_height = 680;
+        $desk->max_height = 1320;
         $desk->current_height = $data['state']['position_mm'];
         $desk->last_seen_at = now();
         $desk->save();
