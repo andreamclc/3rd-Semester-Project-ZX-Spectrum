@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 #[Fillable([
     'desk_id',
     'user_id',
@@ -13,5 +16,18 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class HeightChange extends Model
 {
+    public function desk(): BelongsTo
+    {
+        return $this->belongsTo(Desk::class);
+    }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function playSession(): BelongsTo
+    {
+        return $this->belongsTo(PlaySession::class);
+    }
 }
