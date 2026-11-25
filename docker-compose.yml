@@ -42,5 +42,10 @@ services:
     depends_on:
       - db
 
+  desk-sim:
+    image: respectmathias/wifi2ble-box-simulator:latest
+    ports:
+      - "8082:8000"
+
 volumes:
   db_data:

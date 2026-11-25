@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // desk simulator
+    'desks' => [
+        'url' => env('DESK_API_URL'),
+        'key' => env('DESK_API_KEY'),
+    ],
+
 ];
