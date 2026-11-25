@@ -33,10 +33,12 @@
                 <span></span><span></span><span></span>
             </button>
             <a class="button login-button only-logged-out" href="/login">Login</a>
+            @auth
             <a class="user-pill only-logged-in" href="/my-desk">
                 <span class="avatar"></span>
-                Krzysztof
+                {{ auth()->user()->name }}
             </a>
+            @endauth
         </div>
 
         <main>
