@@ -17,6 +17,16 @@ services:
       db:
         condition: service_healthy
 
+  scheduler:
+    build: ./docker/php
+    command: php artisan schedule:work
+    restart: unless-stopped
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: mariadb:11
     environment:

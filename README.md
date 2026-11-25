@@ -2,6 +2,7 @@
 Semester Project :)
 
 ## run it (docker)
+on windows clone it inside wsl (ubuntu), not on C:, from C: every page takes ~8 s
 ```
 cp .env.exmaple .env
 cp src/.env.example src/.env
@@ -9,10 +10,12 @@ docker compose up -d
 docker compose exec -e COMPOSER_PROCESS_TIMEOUT=0 app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan desks:sync
+chmod -R 777 src/storage src/bootstrap/cache
 ```
-composer install takes a few minutes the first time.
+composer install takes a few minutes the first time. `desks:sync` links our desks to the simulator desks, the chmod is only needed on linux/wsl.
 
-website: http://127.0.0.1:8080, phpmyadmin: http://127.0.0.1:8081, stop with `docker compose down`
+website: http://127.0.0.1:8080, phpmyadmin: http://127.0.0.1:8081, desk simulator: http://127.0.0.1:8082/api/v2/E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK6pV7/desks, stop with `docker compose down`
 
 logins: admin@, andrea@, bianka@, claudiu@, gosia@, martina@, vlad@example.com, password `password`
 

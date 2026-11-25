@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Desk;
+use App\Models\HeightChange;
 use App\Services\DeskClient;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -37,3 +39,34 @@ Artisan::command('desks:sync', function (DeskClient $client) {
         $this->info("$desk->name -> $id ({$desk->current_height} mm)");
     }
 })->purpose('Link our desks to the simulator desks');
+
+Artisan::command('desks:read', function (DeskClient $client) {
+    foreach (Desk::whereNotNull('linak_id')->get() as $desk) {
+        $data = $client->desk($desk->linak_id);
+
+        // desk is off
+        if (! $data) {
+            continue;
+        }
+
+        $height = $data['state']['position_mm'];
+        $stopped = $data['state']['speed_mms'] == 0;
+
+        // log only where it stopped
+        if ($stopped && abs($height - $desk->current_height) >= 10) {
+            $change = new HeightChange();
+            $change->desk_id = $desk->id;
+            $change->from_mm = $desk->current_height;
+            $change->to_mm = $height;
+            $change->reason = $height == $desk->target_height ? 'preset' : 'manual';
+            $change->save();
+
+            $desk->current_height = $height;
+        }
+
+        $desk->last_seen_at = now();
+        $desk->save();
+    }
+})->purpose('Read the desk heights from the simulator');
+
+Schedule::command('desks:read')->everyFiveSeconds();
