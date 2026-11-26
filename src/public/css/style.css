@@ -798,6 +798,13 @@ input::placeholder {
   line-height: 1.1;
 }
 
+.height-number-empty {
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 70px;
+  opacity: 0.45;
+}
+
 .height-number small {
   font-size: 20px;
   color: var(--soft);
@@ -808,8 +815,51 @@ input::placeholder {
   gap: 8px;
 }
 
-.sit-stand .button {
+.height-preferences {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.height-preferences label {
+  font-size: 13px;
+}
+
+.height-preferences input[type="number"] {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: var(--line-strong);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.height-preferences .button {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.sit-stand form {
   flex: 1;
+  min-width: 0;
+}
+
+.sit-stand .button {
+  width: 100%;
+  padding: 0 12px;
+}
+
+.field-error {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(192, 57, 43, 0.8);
+  font-size: 12px;
+}
+
+.form-status {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(58, 166, 63, 0.6);
+  font-size: 12px;
 }
 
 /* small screens */
