@@ -10,32 +10,23 @@
         <section class="card split">
             <div class="info">
                 <p class="label">Current session</p>
-                <p class="big-text">Desk 3 · 1h 12m left</p>
-                <div class="progress"><span style="width: 40%"></span></div>
-                <p class="small-text">Started 14:00 · Ends 16:00</p>
-                <div class="chips">
-                    <span class="chip">Weekly access · 4 days left</span>
-                    <span class="chip">Next: Thu 10:00 · Desk 5</span>
-                </div>
+                @if ($session)
+                    <p class="big-text">{{ $session->desk->name }} · Active</p>
+                    <p class="small-text">Started {{ $session->started_at->format('H:i') }} · Ends {{ $session->ends_at->format('H:i') }}</p>
+                @else
+                    <p class="big-text">No active desk session</p>
+                    <p class="small-text">Save your preferred heights below, then book a desk to use them.</p>
+                @endif
             </div>
-            <div class="actions">
-                <button class="button" type="button">Extend 30 min</button>
-                <button class="button outline" type="button">Check out</button>
-            </div>
+            @unless ($session)
+                <a class="button" href="/desks">Book a desk</a>
+            @endunless
         </section>
 
         <section class="card">
-            <p class="label">Free right now</p>
-            <p class="big-text">3 of 6 desks</p>
-            <ul class="desk-tiles">
-                <li class="free">Desk 1 <small>Free</small></li>
-                <li>Desk 2 <small>Until 15:30</small></li>
-                <li class="you">Desk 3 <small>You</small></li>
-                <li class="free">Desk 4 <small>Free</small></li>
-                <li class="free">Desk 5 <small>Free</small></li>
-                <li>Desk 6 <small>Until 17:00</small></li>
-            </ul>
-            <a class="button" href="/desks">Book a desk</a>
+            <p class="label">Your height presets</p>
+            <p class="big-text">Saved with your account</p>
+            <p class="small-text">Choose your sitting and standing heights once. They’ll be ready to use whenever you have an active desk session.</p>
         </section>
     </div>
 
@@ -43,20 +34,67 @@
         <div class="top">
             <div>
                 <p class="label">My desk</p>
-                <h2>Desk 3</h2>
+                <h2>{{ $session?->desk->name ?? 'No desk booked' }}</h2>
             </div>
-            <span class="chip">● Connected</span>
+            <span class="chip">{{ $session ? 'Session active' : 'No active session' }}</span>
         </div>
 
         <div class="height-box">
             <p class="label">Current height</p>
-            <p class="height-number">74 <small>cm</small></p>
-            <p class="small-text">Range 62–127 cm</p>
+            @if ($session)
+                <p class="height-number">{{ number_format($session->desk->current_height / 10, 1) }} <small>cm</small></p>
+                <p class="small-text">Range {{ number_format($session->desk->min_height / 10, 1) }}–{{ number_format($session->desk->max_height / 10, 1) }} cm</p>
+            @else
+                <p class="height-number height-number-empty">—</p>
+                <p class="small-text">Your current desk height will appear during a session.</p>
+            @endif
         </div>
 
+        <form class="height-preferences" method="POST" action="{{ route('my-desk.heights') }}">
+            @csrf
+            <p class="label">My preferred heights</p>
+            <label for="sitting_cm">Sitting height (cm)</label>
+            <input id="sitting_cm" name="sitting_cm" type="number" min="62" max="127" step="0.1" required
+                value="{{ old('sitting_cm', auth()->user()->sitting_mm !== null ? number_format(auth()->user()->sitting_mm / 10, 1, '.', '') : '') }}"
+                placeholder="For example, 72.0">
+            @error('sitting_cm')
+                <p class="field-error" role="alert">{{ $message }}</p>
+            @enderror
+
+            <label for="standing_cm">Standing height (cm)</label>
+            <input id="standing_cm" name="standing_cm" type="number" min="62" max="127" step="0.1" required
+                value="{{ old('standing_cm', auth()->user()->standing_mm !== null ? number_format(auth()->user()->standing_mm / 10, 1, '.', '') : '') }}"
+                placeholder="For example, 110.0">
+            @error('standing_cm')
+                <p class="field-error" role="alert">{{ $message }}</p>
+            @enderror
+
+            <p class="small-text">Choose a height from 62 to 127 cm.</p>
+            <button class="button" type="submit">Save heights</button>
+        </form>
+
+        @if (session('status'))
+            <p class="form-status" role="status">{{ session('status') }}</p>
+        @endif
+        @error('preset')
+            <p class="field-error" role="alert">{{ $message }}</p>
+        @enderror
+
         <div class="sit-stand">
-            <button class="button" type="button">Sit · 74 cm</button>
-            <button class="button outline" type="button">Stand · 112 cm</button>
+            <form method="POST" action="{{ route('my-desk.move') }}">
+                @csrf
+                <input type="hidden" name="preset" value="sitting">
+                <button class="button" type="submit" @disabled(!$session || auth()->user()->sitting_mm === null)>
+                    Sit · {{ auth()->user()->sitting_mm !== null ? number_format(auth()->user()->sitting_mm / 10, 1) . ' cm' : 'not set' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ route('my-desk.move') }}">
+                @csrf
+                <input type="hidden" name="preset" value="standing">
+                <button class="button outline" type="submit" @disabled(!$session || auth()->user()->standing_mm === null)>
+                    Stand · {{ auth()->user()->standing_mm !== null ? number_format(auth()->user()->standing_mm / 10, 1) . ' cm' : 'not set' }}
+                </button>
+            </form>
         </div>
     </aside>
 </div>

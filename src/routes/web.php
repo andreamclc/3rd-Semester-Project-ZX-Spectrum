@@ -1,7 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MyDeskController;
+use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home');
 Route::view('/desks', 'desks');
@@ -18,6 +19,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::view('/my-desk', 'my-desk')->name('my-desk');
+    Route::get('/my-desk', [MyDeskController::class, 'show'])->name('my-desk');
+    Route::post('/my-desk/heights', [MyDeskController::class, 'updateHeights'])->name('my-desk.heights');
+    Route::post('/my-desk/move', [MyDeskController::class, 'moveToPreset'])->name('my-desk.move');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
