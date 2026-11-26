@@ -929,3 +929,19 @@ input::placeholder {
     padding: 20px;
   }
 }
+
+input[type="datetime-local"] {
+    color: #222;
+    background-color: white;
+    color-scheme: light;
+    border: 1px solid #777;
+}
+
+  input[type="datetime-local"]::-webkit-datetime-edit {
+    color: #222;
+}
+
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+}
