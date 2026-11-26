@@ -10,7 +10,7 @@
             <p class="intro">Book a LINAK sit-stand desk, set your height and get to work.</p>
         </div>
         <div class="card home-gif-card">
-            <img class="model-gif" src="/images/gif.gif" alt="model gif">
+            <video class="model-gif" src="/images/model.mp4" autoplay muted loop playsinline></video>
         </div>
     </div>
 
@@ -26,7 +26,7 @@
             </div>
         </div>
         <div class="actions">
-            <a class="button" href="/login">Log in</a>
+            <a class="button only-logged-out" href="/login">Log in</a>
             <a class="button outline" href="/desks">See desks</a>
         </div>
     </section>

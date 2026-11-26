@@ -519,6 +519,17 @@ label {
   font-size: 15px;
 }
 
+/* errors */
+.fields [role="alert"] {
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: #c0392b;
+}
+
+.fields [role="alert"] p {
+  margin: 0;
+}
+
 input[type="text"],
 input[type="email"],
 input[type="password"] {
