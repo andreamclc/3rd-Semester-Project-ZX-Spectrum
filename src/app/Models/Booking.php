@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,5 +33,16 @@ class Booking extends Model
     public function playSessions(): HasMany
     {
         return $this->hasMany(PlaySession::class);
+    }
+
+    //find active bookings that overlap with a given time period
+    public function scopeOverlappingPeriod(
+        Builder $query,
+        CarbonImmutable $startsAt,
+        CarbonImmutable $endsAt
+    ): void {
+        $query->where('status', 'active')
+            ->where('starts_at', '<', $endsAt)
+            ->where('ends_at', '>', $startsAt);
     }
 }

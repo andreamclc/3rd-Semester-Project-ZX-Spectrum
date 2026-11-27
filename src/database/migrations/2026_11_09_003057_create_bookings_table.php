@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('desk_id')->constrained()->cascadeOnDelete(); //desk usen in the bookking cascade allows deletion when a desk is deleted
             $table->foreignId('user_id')->constrained()->cascadeOnDelete(); //user in the booking crazy right 
             $table->dateTime('starts_at');
-            $table->dateTime('ends_at')->nullable(); //decided to make this one nullable cuz maybe the customer wants the desk for a unspecified time customer always right
+            $table->dateTime('ends_at'); //decided that this will remain non nullable 
             $table->enum('status', ['active', 'cancelled', 'completed' ]) -> default('active');
             $table->index(['desk_id', 'status', 'starts_at', 'ends_at'], 'bookings_desk_overlap_idx'); //indexes for the queries that will run the most
             $table->index(['user_id', 'status'], 'bookings_user_status_idx');

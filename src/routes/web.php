@@ -2,10 +2,11 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MyDeskController;
+use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home');
-Route::view('/desks', 'desks');
+Route::get('/desks', [BookingController::class, 'index'])->name('desks.index');
 Route::view('/memberships', 'memberships');
 Route::view('/about', 'about');
 Route::view('/faqs', 'faqs');
@@ -19,6 +20,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::get('/my-desk', [MyDeskController::class, 'show'])->name('my-desk');
     Route::post('/my-desk/heights', [MyDeskController::class, 'updateHeights'])->name('my-desk.heights');
     Route::post('/my-desk/move', [MyDeskController::class, 'moveToPreset'])->name('my-desk.move');
