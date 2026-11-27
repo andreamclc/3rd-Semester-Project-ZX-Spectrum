@@ -39,10 +39,10 @@
                 <span>Forgot <a href="#">password?</a></span>
             </div>
 
-            <p class="bar dark">Don't have an account? <a href="/register">Create account</a></p>
+            <p class="bar dark">Don't have an account? <a href="/register">Create one!</a></p>
         </form>
 
-        <p class="pill small">Semester Project</p>
+        <p class="pill small">ZX Spectrum</p>
     </div>
 
     <script src="/js/app.js"></script>

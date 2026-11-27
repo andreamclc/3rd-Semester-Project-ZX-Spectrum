@@ -47,7 +47,7 @@
             <p class="bar dark">Already have an account? <a href="/login">Sign in</a></p>
         </form>
 
-        <p class="pill small">Semester Project</p>
+        <p class="pill small">ZX Spectrum</p>
     </div>
 
     <script src="/js/app.js"></script>

@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class BookingController extends Controller
-{  
+{
     private const OPENING_TIME = '09:00';
-    private const CLOSING_TIME = '24:00'; 
+    private const CLOSING_TIME = '24:00';
     //display all desks and check their availability
     //for a selected time period  
     public function index(Request $request): View
@@ -48,62 +48,44 @@ class BookingController extends Controller
 
         // only check availability when a time period is selected
         $startsAt = null;
+        $bookingTimeError = null;
+        $bookingPeriodInFuture = false;
 
         if ($availabilityChecked) {
-
-            // convert the input strings into carbon date objects
             $startsAt = $this->parseBookingTime($startsAtInput);
             $endsAt = $this->parseBookingTime($endsAtInput);
 
-            $bookingTimeError = $this->validateBookingPeriod(
-                $startsAt,
-                $endsAt
-            );
-            if ($bookingTimeError === null){
-                // find bookings that overlap with the selected period
+            $bookingTimeError = $this->validateBookingPeriod($startsAt, $endsAt);
+
+            if ($bookingTimeError === null) {
                 $bookingsByDesk = Booking::query()
                     ->overlappingPeriod($startsAt, $endsAt)
                     ->get(['id', 'desk_id', 'starts_at', 'ends_at'])
                     ->groupBy('desk_id');
 
-                // add availability info to each desk
                 $desks->each(function (Desk $desk) use ($bookingsByDesk) {
+                    $conflicts = $bookingsByDesk->get($desk->id, collect());
 
-                    $conflicts = $bookingsByDesk->get(
-                        $desk->id,
-                        collect()
-                    );
-
-                    $desk->setAttribute(
-                        'is_available',
-                        $conflicts->isEmpty()
-                    );
-
-                    $desk->setAttribute(
-                        'conflicting_bookings',
-                        $conflicts
-                    );
+                    $desk->setAttribute('is_available', $conflicts->isEmpty());
+                    $desk->setAttribute('conflicting_bookings', $conflicts);
                 });
             }
 
-            // determine whether the selected period starts in the future
-            $bookingPeriodInFuture = $startsAt !== null
-                && $startsAt->isFuture();
-
-            // return the blade view
-            return view('desks', compact(
-                'desks',
-                'startsAtInput',
-                'endsAtInput',
-                'availabilityChecked',
-                'bookingPeriodInFuture',
-                'bookingTimeError'
-            ));
+            $bookingPeriodInFuture = $startsAt->isFuture();
         }
+
+        return view('desks', compact(
+            'desks',
+            'startsAtInput',
+            'endsAtInput',
+            'availabilityChecked',
+            'bookingPeriodInFuture',
+            'bookingTimeError'
+        ));
     }
 
 
-    
+
     //create a new desk booking
     public function store(Request $request): RedirectResponse
     {
@@ -149,12 +131,7 @@ class BookingController extends Controller
         }
 
         // handle the booking inside a database transaction
-        $booking = DB::transaction(function () use (
-            $request,
-            $validated,
-            $startsAt,
-            $endsAt
-        ) {
+        $booking = DB::transaction(function () use ($request, $validated, $startsAt, $endsAt) {
 
             // lock the selected desk to prevent simultaneous bookings
             $desk = Desk::query()
@@ -192,15 +169,15 @@ class BookingController extends Controller
 
         // redirect after successful booking
         return back()->with(
-        'status',
-        'Your desk has been booked successfully.'
+            'status',
+            'Your desk has been booked successfully.'
         );
     }
 
 
-    
+
     // display bookings belonging to the authenticated user
-     
+
     public function myBookings(Request $request): View
     {
         $bookings = $request->user()
@@ -213,9 +190,9 @@ class BookingController extends Controller
     }
 
 
-    
+
     //convert a submitted date string into a CarbonImmutable object
-    
+
     private function parseBookingTime(string $time): CarbonImmutable
     {
         return CarbonImmutable::parse($time);
@@ -227,7 +204,7 @@ class BookingController extends Controller
         CarbonImmutable $endsAt
     ): ?string {
         //NO OVERNIGHT HOURS GO HOME
-        if(!$startsAt->isSameDaY($endsAt)){
+        if (!$startsAt->isSameDaY($endsAt)) {
             return 'Overnight booking ar not allowed.';
         }
 
