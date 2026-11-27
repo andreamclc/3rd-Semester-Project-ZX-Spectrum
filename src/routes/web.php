@@ -4,12 +4,17 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MyDeskController;
 use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthorisationController;
+use App\Http\Controllers\UserIdentificationController;
+use App\Http\Controllers\SittingHeightController;
+use App\Http\Controllers\StandingHeightController;
 
 Route::view('/', 'home');
 Route::get('/desks', [BookingController::class, 'index'])->name('desks.index');
 Route::view('/memberships', 'memberships');
 Route::view('/about', 'about');
 Route::view('/faqs', 'faqs');
+
 
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'login')->name('login');
@@ -26,3 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/my-desk/move', [MyDeskController::class, 'moveToPreset'])->name('my-desk.move');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
+
+Route::get('/verify-access/{rfid}', AuthorisationController::class);
+Route::get('/sittingHeight/{uid}', SittingHeightController::class);
+Route::get('/standingHeight/{uid}', StandingHeightController::class);
+
