@@ -7,8 +7,7 @@
 #include <string>
 #include <ArduinoJson.h>
 #include "pico/cyw43_arch.h"
-#include <cstdio>
-#include <WiFi.h>
+#include "config.h"
 
 using namespace std;
 
@@ -21,9 +20,7 @@ SCK -> GPIO 18 (Pin 24)
 MOSI -> GPIO 19 (Pin 25)
 MISO -> GPIO 16 (Pin 21)
 
-(these 2 should be chnged according to componets on Pico board)
-Green LED - Pin 6
-Red LED - Pin 7
+Speaker (beeper) is already on the board. (GP20)
 */
 
 /*
@@ -38,48 +35,10 @@ Martina - 7B A7 A1 50
 Vlad - EB 69 1E 51
 */
 
-constexpr uint8_t RST_PIN = 9;   // GPIO 9
-constexpr uint8_t SS_PIN = 17;   // GPIO 17 (SDA)
-constexpr uint8_t BUZZER_PIN = 20;   // Buzzer
-
 MFRC522 mfrc522(SS_PIN, RST_PIN);
 
 // byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
 uint8_t readcard[4];  // current read tag
-
-// wifi has to be set to 2.4Ghz and WPA-2 security
-#define WIFI_SSID "1234"
-#define WIFI_PASSWORD "abcdefgh"
-
-#define SERVER_IP "127.0.0.1"
-#define SERVER_PORT 8080
-
-
-bool initialize_wifi() {
-    Serial.println("Connecting to WiFi...");
-    
-    // Set station mode
-    WiFi.mode(WIFI_STA);
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
-    // Wait up to 15 seconds for connection
-    int attempts = 0;
-    while (WiFi.status() != WL_CONNECTED && attempts < 90) {
-        delay(1000);
-        Serial.print(".");
-        attempts++;
-    }
-    Serial.println();
-
-    if (WiFi.status() != WL_CONNECTED) {
-        Serial.println("Failed to connect to Wi-Fi (Timeout or Wrong Credentials).");
-        Serial.println(WiFi.status());
-        return false;
-    }
-    
-    Serial.println("Connected to Wi-Fi successfully!");
-    return true;
-}
 
 
 int getid() {
@@ -162,8 +121,10 @@ void loop() {
         std::snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%02X%02X%02X%02X", 
                     readcard[0], readcard[1], readcard[2], readcard[3]);
         // 3. Convert the buffer into a std::string and make your request
+        Serial.println(path_buffer);
         std::string http_response = http_request(path_buffer);
         
+        Serial.println(http_response.c_str());
         bool access = ConfirmAccess(http_response);
 
         if (access) {
