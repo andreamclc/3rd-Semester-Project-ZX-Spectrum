@@ -15,7 +15,9 @@
         <nav id="site-navigation" class="sidenav">
             <a href="/">Home</a>
             <a href="/desks">Desks</a>
-            <a href="/memberships">Memberships</a>
+            @if (!auth()->check() || !in_array(auth()->user()->role, ['manager', 'cleaning'], true))
+                <a href="{{ route('memberships.index') }}">Memberships</a>
+            @endif
             <a href="/about">About&nbsp;Us</a>
             <a href="/faqs">FAQs</a>
             <a href="/" class="only-logged-in" onclick="logOut(event)">Log out</a>

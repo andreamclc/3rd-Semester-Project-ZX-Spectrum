@@ -654,6 +654,22 @@ input::placeholder {
   font-size: 40px;
 }
 
+.price-editor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.price-editor input {
+  width: 120px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: var(--line-strong);
+  background: rgba(0, 0, 0, 0.2);
+}
+
 .plan .price small {
   display: block;
   font-size: 14px;
@@ -686,6 +702,63 @@ input::placeholder {
 .member p {
   font-size: 20px;
   font-weight: 800;
+}
+
+.cleaning-height-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cleaning-desk-card {
+  gap: 12px;
+}
+
+.cleaning-desk-card h2 {
+  font-size: 26px;
+}
+
+.cleaning-max-height {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cleaning-max-height strong {
+  font-size: 24px;
+}
+
+.cleaning-height-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cleaning-height-input input {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: var(--line-strong);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.admin-booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-booking {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.admin-booking h2 {
+  font-size: 24px;
 }
 
 .faq {
@@ -733,6 +806,35 @@ input::placeholder {
   flex-direction: column;
   gap: 29px;
   min-width: 0;
+}
+
+.user-bookings {
+  gap: 14px;
+}
+
+.user-booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-booking-row {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  border: var(--line-strong);
+  background: var(--see-through);
+}
+
+.user-booking-row .big-text {
+  font-size: 22px;
+}
+
+.user-booking-row strong {
+  font-size: 14px;
 }
 
 .desk-tiles {
@@ -891,6 +993,10 @@ input::placeholder {
     grid-template-columns: 1fr;
   }
 
+  .admin-booking {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .panel {
     padding: 24px 16px;
   }
@@ -913,6 +1019,10 @@ input::placeholder {
   .desk {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .user-booking-row {
+    grid-template-columns: 1fr;
   }
 
   .desk img {
