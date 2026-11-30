@@ -1055,3 +1055,7 @@ input[type="datetime-local"] {
     cursor: pointer;
     opacity: 1;
 }
+
+.save-button {
+  margin-top: 24px;
+}

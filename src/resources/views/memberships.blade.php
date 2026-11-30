@@ -65,7 +65,7 @@
     </section>
 
     @if (auth()->check() && auth()->user()->role === 'admin')
-            <button class="button" type="submit">Save prices</button>
+            <button class="button save-button" type="submit">Save team</button>
         </form>
     @endif
 </div>

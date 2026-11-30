@@ -18,8 +18,10 @@
             @if (!auth()->check() || !in_array(auth()->user()->role, ['manager', 'cleaning'], true))
                 <a href="{{ route('memberships.index') }}">Memberships</a>
             @endif
-            <a href="/about">About&nbsp;Us</a>
-            <a href="/faqs">FAQs</a>
+            @if (!auth()->check() || !in_array(auth()->user()->role, ['manager', 'cleaning'], true))
+                <a href="{{ route('about') }}">About&nbsp;Us</a>
+                <a href="{{ route('faqs') }}">FAQs</a>
+            @endif
             <a href="/" class="only-logged-in" onclick="logOut(event)">Log out</a>
             <div class="card sidenav-photo-card">
                 <img class="sidenav-photo" src="/images/zxspectrum.png" alt="ZX Spectrum">
@@ -31,15 +33,16 @@
         </form>
 
         <div class="horizontal">
-            <button class="menu-trigger" type="button" onclick="toggleNav()" aria-label="Open the menu" aria-controls="site-navigation" aria-expanded="false">
+            <button class="menu-trigger" type="button" onclick="toggleNav()" aria-label="Open the menu"
+                aria-controls="site-navigation" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
             <a class="button login-button only-logged-out" href="/login">Login</a>
             @auth
-            <a class="user-pill only-logged-in" href="/my-desk">
-                <span class="avatar"></span>
-                {{ auth()->user()->name }}
-            </a>
+                <a class="user-pill only-logged-in" href="/my-desk">
+                    <span class="avatar"></span>
+                    {{ auth()->user()->name }}
+                </a>
             @endauth
         </div>
 
