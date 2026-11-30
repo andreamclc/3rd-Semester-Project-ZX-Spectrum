@@ -2,19 +2,101 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
+use App\Models\CleanerDeskPreference;
+use App\Models\Desk;
 use App\Models\PlaySession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MyDeskController extends Controller
 {
     public function show(Request $request): View
     {
-        $session = $this->activeSession($request);
+        if (in_array($request->user()->role, ['admin', 'manager'], true)) {
+            $bookings = Booking::query()
+                ->with(['desk', 'user'])
+                ->orderBy('starts_at')
+                ->get();
 
-        return view('my-desk', compact('session'));
+            return view('admin-home', compact('bookings'));
+        }
+
+        if ($request->user()->role === 'cleaning') {
+            $desks = Desk::query()->orderBy('name')->get();
+            $preferences = CleanerDeskPreference::query()
+                ->where('user_id', $request->user()->id)
+                ->get()
+                ->keyBy('desk_id');
+
+            return view('cleaner-home', compact('desks', 'preferences'));
+        }
+
+        $session = $this->activeSession($request);
+        $now = now();
+        $bookings = $request->user()
+            ->bookings()
+            ->with('desk:id,name')
+            ->orderByDesc('starts_at')
+            ->get();
+
+        return view('my-desk', compact('session', 'bookings', 'now'));
+    }
+
+    public function saveCleaningHeights(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->role === 'cleaning', 403);
+
+        $validated = $request->validate([
+            'heights' => ['required', 'array'],
+            'heights.*' => ['required', 'numeric', 'decimal:0,1'],
+        ]);
+
+        $desks = Desk::query()->orderBy('id')->get();
+        $submittedIds = array_map('strval', array_keys($validated['heights']));
+        $deskIds = array_map('strval', $desks->modelKeys());
+        sort($submittedIds);
+        sort($deskIds);
+
+        if ($submittedIds !== $deskIds) {
+            throw ValidationException::withMessages([
+                'heights' => 'Choose a cleaning height for every table.',
+            ]);
+        }
+
+        $preferences = [];
+        foreach ($desks as $desk) {
+            $height = (int) round((float) $validated['heights'][$desk->id] * 10);
+
+            if ($height < $desk->min_height || $height > $desk->max_height) {
+                throw ValidationException::withMessages([
+                    "heights.{$desk->id}" => 'Choose a height within this table’s fixed range.',
+                ]);
+            }
+
+            $preferences[] = [
+                'user_id' => $request->user()->id,
+                'desk_id' => $desk->id,
+                'height_mm' => $height,
+            ];
+        }
+
+        DB::transaction(function () use ($preferences): void {
+            foreach ($preferences as $preference) {
+                CleanerDeskPreference::query()->updateOrCreate(
+                    [
+                        'user_id' => $preference['user_id'],
+                        'desk_id' => $preference['desk_id'],
+                    ],
+                    ['height_mm' => $preference['height_mm']]
+                );
+            }
+        });
+
+        return back()->with('status', 'Your cleaning heights have been saved for every table.');
     }
 
     public function updateHeights(Request $request): RedirectResponse

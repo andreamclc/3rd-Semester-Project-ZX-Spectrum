@@ -1,13 +1,18 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\MyDeskController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\MyDeskController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home');
+Route::get('/', function () {
+    return auth()->check() && in_array(auth()->user()->role, ['admin', 'manager', 'cleaning'], true)
+        ? redirect()->route('my-desk')
+        : view('home');
+});
 Route::get('/desks', [BookingController::class, 'index'])->name('desks.index');
-Route::view('/memberships', 'memberships');
+Route::get('/memberships', [MembershipController::class, 'index'])->name('memberships.index');
 Route::view('/about', 'about');
 Route::view('/faqs', 'faqs');
 
@@ -21,8 +26,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
+    Route::post('/memberships/prices', [MembershipController::class, 'updatePrices'])->name('memberships.prices');
     Route::get('/my-desk', [MyDeskController::class, 'show'])->name('my-desk');
     Route::post('/my-desk/heights', [MyDeskController::class, 'updateHeights'])->name('my-desk.heights');
     Route::post('/my-desk/move', [MyDeskController::class, 'moveToPreset'])->name('my-desk.move');
+    Route::post('/my-desk/cleaning-heights', [MyDeskController::class, 'saveCleaningHeights'])->name('my-desk.cleaning-heights');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

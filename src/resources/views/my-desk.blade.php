@@ -23,6 +23,59 @@
             @endunless
         </section>
 
+        <section class="card user-bookings">
+            <p class="label">Your bookings</p>
+
+            @if ($bookings->isEmpty())
+                <p class="small-text">You don’t have any bookings yet.</p>
+            @else
+                <div class="user-booking-list">
+                    @foreach ($bookings as $booking)
+                        @php
+                            $started = $booking->starts_at->lte($now);
+                            $ended = $booking->ends_at->lte($now);
+                        @endphp
+                        <article class="user-booking-row">
+                            <div>
+                                <p class="label">Table</p>
+                                <p class="big-text">{{ $booking->desk->name }}</p>
+                            </div>
+                            <div>
+                                <p class="label">Date and time</p>
+                                <p>{{ $booking->starts_at->format('D, j M') }}</p>
+                                <p class="small-text">{{ $booking->starts_at->format('H:i') }}–{{ $booking->ends_at->format('H:i') }}</p>
+                            </div>
+                            <div>
+                                <p class="label">Status</p>
+                                @if ($booking->status === 'cancelled')
+                                    <span class="chip">Cancelled</span>
+                                @elseif ($booking->status === 'completed' || $ended)
+                                    <span class="chip">Completed</span>
+                                @elseif ($started)
+                                    @php
+                                        $remainingSeconds = max(0, $booking->ends_at->timestamp - $now->timestamp);
+                                        $remainingMinutes = (int) ceil($remainingSeconds / 60);
+                                        $remainingHours = intdiv($remainingMinutes, 60);
+                                        $minutePart = $remainingMinutes % 60;
+                                        $remainingText = $remainingHours > 0
+                                            ? $remainingHours . 'h ' . str_pad((string) $minutePart, 2, '0', STR_PAD_LEFT) . 'm'
+                                            : $remainingMinutes . 'm';
+                                    @endphp
+                                    <span class="chip green">In progress</span>
+                                    <p class="small-text">
+                                        Time left:
+                                        <strong data-booking-countdown="{{ $booking->ends_at->timestamp }}">{{ $remainingText }}</strong>
+                                    </p>
+                                @else
+                                    <span class="chip">Upcoming</span>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
         <section class="card">
             <p class="label">Your height presets</p>
             <p class="big-text">Saved with your account</p>
