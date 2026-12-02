@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\CleanerDeskPreference;
 use App\Models\Desk;
 use App\Models\PlaySession;
+use App\Services\DeskClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +115,7 @@ class MyDeskController extends Controller
         return back()->with('status', 'Your sitting and standing heights have been saved.');
     }
 
-    public function moveToPreset(Request $request): RedirectResponse
+    public function moveToPreset(Request $request, DeskClient $deskClient): RedirectResponse
     {
         $validated = $request->validate([
             'preset' => ['required', 'in:sitting,standing'],
@@ -153,6 +154,10 @@ class MyDeskController extends Controller
                 'reason' => 'preset',
             ]);
         });
+
+        if ($desk->linak_id !== null) {
+            $deskClient->moveTo($desk, $height);
+        }
 
         $label = $validated['preset'] === 'sitting' ? 'sitting' : 'standing';
 
