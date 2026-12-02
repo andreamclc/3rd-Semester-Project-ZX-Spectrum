@@ -59,13 +59,13 @@ curl -X POST "$API_URL/api/rfid/tap" \
   -H "Content-Type: application/json" \
   -d '{"uid":"6B 41 20 51"}'
 ```
-Andrea	6B 41 20 51
-Bianka	2B 5D 30 51
-Claudiu	9B 1F B1 4C
-Gosia	0B BE 8F 50
-Martina	7B A7 A1 50
-Vlad	EB 69 1E 51
 
+The RFID cards:
+- Andrea	6B 41 20 51
+- Bianka	2B 5D 30 51
+- Claudiu	9B 1F B1 4C
+- Gosia	0B BE 8F 50
+- Vlad	EB 69 1E 51
 ## after git pull
 ```
 docker compose exec app composer install
