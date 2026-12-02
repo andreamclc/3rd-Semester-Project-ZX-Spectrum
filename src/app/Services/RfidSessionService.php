@@ -70,7 +70,7 @@ class RfidSessionService
             //if occupied check who owns it 
             if ($deskSession){
 
-                if ($deskSession->user_id !== $user->id){
+                if ((int)$deskSession->user_id !== $user->id){
 
                     return [
                         'ok' => false,
@@ -168,7 +168,7 @@ class RfidSessionService
             //move command 
             $target = $this->deskClient->moveTo(
                 $lockedDesk,
-                (int) $height
+                (int) $standingHeight
             );
 
 
