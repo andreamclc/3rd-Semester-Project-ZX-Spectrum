@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Desk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class MyDeskHeightTest extends TestCase
@@ -108,5 +109,47 @@ class MyDeskHeightTest extends TestCase
             'to_mm' => 1120,
             'reason' => 'preset',
         ]);
+    }
+
+    public function test_preset_move_sends_position_to_linked_desk_api(): void
+    {
+        Http::fake([
+            '*/desks/cd:fb:1a:53:fb:e6/state' => Http::response(['position_mm' => 1120]),
+        ]);
+
+        $user = User::factory()->create([
+            'sitting_mm' => 740,
+            'standing_mm' => 1120,
+        ]);
+        $desk = Desk::create([
+            'name' => 'Desk 1',
+            'current_height' => 720,
+            'target_height' => 720,
+            'min_height' => 680,
+            'max_height' => 1320,
+        ]);
+        $desk->linak_id = 'cd:fb:1a:53:fb:e6';
+        $desk->save();
+        $booking = $user->bookings()->create([
+            'desk_id' => $desk->id,
+            'starts_at' => now()->subMinutes(10),
+            'ends_at' => now()->addHour(),
+            'status' => 'active',
+        ]);
+        $user->playSessions()->create([
+            'desk_id' => $desk->id,
+            'booking_id' => $booking->id,
+            'started_at' => now()->subMinutes(10),
+            'ends_at' => now()->addHour(),
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('my-desk.move'), ['preset' => 'standing'])
+            ->assertRedirect();
+
+        Http::assertSent(fn ($request) => $request->method() === 'PUT'
+            && str_ends_with($request->url(), '/desks/cd:fb:1a:53:fb:e6/state')
+            && $request['position_mm'] === 1120);
     }
 }

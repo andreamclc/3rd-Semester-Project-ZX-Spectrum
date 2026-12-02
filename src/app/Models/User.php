@@ -28,7 +28,7 @@ class User extends Authenticatable
 
     public function cards(): HasMany
     {
-        return $this->hasOne(Card::class);
+        return $this->hasMany(Card::class);
     }
 
     public function bookings(): HasMany
