@@ -20,6 +20,7 @@ return new class extends Migration
             $table->dateTime('ends_at');
             $table->dateTime('ended_at')->nullable();
             $table->enum('status', ['active', 'ended'])->default('active');
+            $table->string('end_reason', 30)->nullable(); 
             $table->index(['desk_id', 'status'], 'play_sessions_desk_status_idx');
             $table->index(['user_id', 'status'], 'play_sessions_user_status_idx');
             $table->timestamps();

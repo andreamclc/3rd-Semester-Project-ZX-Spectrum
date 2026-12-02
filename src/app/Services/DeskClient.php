@@ -45,11 +45,16 @@ class DeskClient
             return null;
         }
 
-        if ($response->notFound()) {
+        if (! $response->successful()) {
             return null;
         }
 
-        $target = $response->throw()->json('position_mm');
+        $target = $response->json('position_mm');
+
+        if (! is_numeric($target)) {
+            return null;
+        }
+        $target = (int) $target;
 
         $desk->target_height = $target;
         $desk->save();

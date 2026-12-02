@@ -19,6 +19,53 @@ website: http://127.0.0.1:8080, phpmyadmin: http://127.0.0.1:8081, desk simulato
 
 logins: admin@, andrea@, bianka@, claudiu@, gosia@, martina@, vlad@example.com, password `password`
 
+for the rdif demodata
+```
+docker compose exec app php artisan db:seed --class=RfidWorkflowSeeder
+
+//or with migrations
+
+docker compose exec app php artisan migrate --seed --seeder='Database\Seeders\RfidWorkflowSeeder'
+
+//works for the other seeder as well
+
+docker compose exec app php artisan migrate --seed --seeder='Database\Seeders\DatabaseSeeder'
+
+// use migrate:fresh if you want to delete all tables
+```
+The RFID workflow seeder creates or updates:
+- Six team accounts: Andrea, Bianka, Claudiu, Gosia, Martina and Vlad.
+- One RFID card for each team member.
+- Six database desk records (Desk 1 through Desk 6), creating them only when they do not already exist.
+- One active booking per team member, for that member's assigned desk.
+- Two spare RFID cards with no user assigned, for testing rejected scans.
+
+Generate desk API tokens SAVE THESE (they are needed for curl commands)
+```
+docker compose exec app php artisan desks:token 1
+docker compose exec app php artisan desks:token 2
+docker compose exec app php artisan desks:token 3
+docker compose exec app php artisan desks:token 4
+docker compose exec app php artisan desks:token 5
+docker compose exec app php artisan desks:token 6
+
+//curl commands example andrea's rfid
+API_URL="http://127.0.0.1:8080"
+DESK1_TOKEN="PASTE_THE_DESK_1_TOKEN_HERE"
+
+curl -X POST "$API_URL/api/rfid/tap" \
+  -H "Authorization: Bearer $DESK1_TOKEN" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"uid":"6B 41 20 51"}'
+```
+Andrea	6B 41 20 51
+Bianka	2B 5D 30 51
+Claudiu	9B 1F B1 4C
+Gosia	0B BE 8F 50
+Martina	7B A7 A1 50
+Vlad	EB 69 1E 51
+
 ## after git pull
 ```
 docker compose exec app composer install

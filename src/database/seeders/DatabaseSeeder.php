@@ -72,7 +72,7 @@ class DatabaseSeeder extends Seeder
                 'target_height' => 720,
                 'min_height' => 620,
                 'max_height' => 1270,
-                'api_token' => Str::random(64), // plain for now
+                'api_token' => null, // plain for now
             ]);
         }
 

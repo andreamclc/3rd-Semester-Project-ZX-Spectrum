@@ -18,8 +18,8 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->enum('role', ['manager', 'cleaning', 'client', 'admin']) -> default('client');//roles for the accounts 
-            $table->unsignedinteger('standing_mm')-> nullable();
-            $table->unsignedinteger('sitting_mm')-> nullable();
+            $table->unsignedinteger('standing_mm')-> nullable()->default(720);
+            $table->unsignedinteger('sitting_mm')-> nullable()->default(1100);
             $table->rememberToken();
             $table->timestamps();
         });
