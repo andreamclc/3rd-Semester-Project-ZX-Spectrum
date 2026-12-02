@@ -6,11 +6,34 @@ use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MyDeskController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AboutController;
+use App\Models\Booking;
+use App\Models\Desk;
 
 Route::get('/', function () {
-    return auth()->check() && in_array(auth()->user()->role, ['admin', 'manager', 'cleaning'], true)
-        ? redirect()->route('my-desk')
-        : view('home');
+    if (auth()->check()) {
+        return redirect()->route('my-desk');
+    }
+
+    $now = now();
+    $deskCount = Desk::query()->count();
+    $occupiedDeskCount = Booking::query()
+        ->where('status', 'active')
+        ->where('starts_at', '<=', $now)
+        ->where('ends_at', '>', $now)
+        ->distinct()
+        ->count('desk_id');
+
+    $freeDeskCount = $deskCount - $occupiedDeskCount;
+    $freeDeskPercentage = $deskCount > 0
+        ? ($freeDeskCount / $deskCount) * 100
+        : 0;
+
+    return view('home', compact(
+        'deskCount',
+        'occupiedDeskCount',
+        'freeDeskCount',
+        'freeDeskPercentage'
+    ));
 });
 Route::get('/desks', [BookingController::class, 'index'])->name('desks.index');
 Route::get('/memberships', [MembershipController::class, 'index'])->name('memberships.index');
@@ -28,10 +51,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::post('/memberships/prices', [MembershipController::class, 'updatePrices'])->name('memberships.prices');
+
     Route::get('/my-desk', [MyDeskController::class, 'show'])->name('my-desk');
     Route::post('/my-desk/heights', [MyDeskController::class, 'updateHeights'])->name('my-desk.heights');
     Route::post('/my-desk/move', [MyDeskController::class, 'moveToPreset'])->name('my-desk.move');
     Route::post('/my-desk/cleaning-heights', [MyDeskController::class, 'saveCleaningHeights'])->name('my-desk.cleaning-heights');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::put('/about/team-members', [AboutController::class, 'updateTeamMembers'])
         ->name('about.team-members.update');
