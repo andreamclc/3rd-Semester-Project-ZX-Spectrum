@@ -148,8 +148,58 @@ class MyDeskHeightTest extends TestCase
             ->post(route('my-desk.move'), ['preset' => 'standing'])
             ->assertRedirect();
 
-        Http::assertSent(fn ($request) => $request->method() === 'PUT'
+        Http::assertSent(fn($request) => $request->method() === 'PUT'
             && str_ends_with($request->url(), '/desks/cd:fb:1a:53:fb:e6/state')
             && $request['position_mm'] === 1120);
+    }
+
+    public function test_preset_requires_an_active_session(): void
+    {
+        $user = User::factory()->create(['standing_mm' => 1100]);
+
+        $this->actingAs($user)
+            ->from(route('my-desk'))
+            ->post(route('my-desk.move'), ['preset' => 'standing'])
+            ->assertRedirect(route('my-desk'))
+            ->assertSessionHasErrors('preset');
+    }
+
+    public function test_preset_rejects_a_height_outside_the_desk_range(): void
+    {
+        $user = User::factory()->create(['standing_mm' => 1300]);
+
+        $desk = Desk::create([
+            'name' => 'Desk 1',
+            'current_height' => 720,
+            'target_height' => 720,
+            'min_height' => 620,
+            'max_height' => 1270,
+        ]);
+
+        $booking = $user->bookings()->create([
+            'desk_id' => $desk->id,
+            'starts_at' => now()->subMinutes(10),
+            'ends_at' => now()->addHour(),
+            'status' => 'active',
+        ]);
+
+        $user->playSessions()->create([
+            'desk_id' => $desk->id,
+            'booking_id' => $booking->id,
+            'started_at' => now()->subMinutes(10),
+            'ends_at' => now()->addHour(),
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->from(route('my-desk'))
+            ->post(route('my-desk.move'), ['preset' => 'standing'])
+            ->assertRedirect(route('my-desk'))
+            ->assertSessionHasErrors('preset');
+
+        $this->assertDatabaseHas('desks', [
+            'id' => $desk->id,
+            'target_height' => 720,
+        ]);
     }
 }
