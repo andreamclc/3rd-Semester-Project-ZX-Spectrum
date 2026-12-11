@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Desk;
 use App\Models\MembershipPlan;
 use App\Models\User;
+use App\Models\TeamMember;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,6 +84,100 @@ class AdminRoleTest extends TestCase
             $this->post(route('memberships.prices'), [
                 'prices' => ['one_time' => 1, 'weekly' => 1, 'monthly' => 1],
             ])->assertForbidden();
+        }
+    }
+
+    public function test_admin_can_update_a_team_member_description(): void
+    {
+        $member = TeamMember::query()->firstOrFail();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->put(route('about.team-members.update'), [
+                'members' => [
+                    $member->id => [
+                        'id' => $member->id,
+                        'description' => 'Updated responsibilities',
+                    ],
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('team_members', [
+            'id' => $member->id,
+            'description' => 'Updated responsibilities',
+        ]);
+    }
+
+    public function test_non_admin_cannot_update_team_member_descriptions(): void
+    {
+        $member = TeamMember::query()->firstOrFail();
+        $originalDescription = $member->description;
+
+        $this->actingAs(User::factory()->create(['role' => 'client']))
+            ->put(route('about.team-members.update'), [
+                'members' => [
+                    $member->id => [
+                        'id' => $member->id,
+                        'description' => 'Unauthorized change',
+                    ],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('team_members', [
+            'id' => $member->id,
+            'description' => $originalDescription,
+        ]);
+    }
+
+    public function test_team_update_rejects_an_empty_description(): void
+    {
+        $member = TeamMember::query()->firstOrFail();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->from(route('about'))
+            ->put(route('about.team-members.update'), [
+                'members' => [
+                    $member->id => [
+                        'id' => $member->id,
+                        'description' => '',
+                    ],
+                ],
+            ])
+            ->assertRedirect(route('about'))
+            ->assertSessionHasErrors('members.' . $member->id . '.description');
+    }
+
+    public function test_admin_cannot_save_invalid_membership_prices(): void
+    {
+        $originalPrices = MembershipPlan::query()
+            ->pluck('price', 'slug')
+            ->map(fn($price) => (int) $price)
+            ->all();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $invalidPrices = [
+            ['one_time' => -1, 'weekly' => 60, 'monthly' => 180, 'error' => 'prices.one_time'],
+            ['one_time' => 20, 'weekly' => 100001, 'monthly' => 180, 'error' => 'prices.weekly'],
+            ['one_time' => 20, 'weekly' => 60, 'monthly' => 12.5, 'error' => 'prices.monthly'],
+        ];
+
+        foreach ($invalidPrices as $case) {
+            $error = $case['error'];
+            unset($case['error']);
+
+            $this->actingAs($admin)
+                ->post(route('memberships.prices'), ['prices' => $case])
+                ->assertSessionHasErrors($error);
+
+            $currentPrices = MembershipPlan::query()
+                ->pluck('price', 'slug')
+                ->map(fn($price) => (int) $price)
+                ->all();
+
+            $this->assertSame($originalPrices, $currentPrices);
         }
     }
 }
