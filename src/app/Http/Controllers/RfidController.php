@@ -71,7 +71,7 @@ class RfidController extends Controller
         {
             $card === null => 'unknown_card',
             ! $card -> is_active => 'inactive_card',
-            ! $card -> user_id => 'unnassigned_card',
+            ! $card -> user_id => 'unassigned_card',
             default => null,
         };
 
