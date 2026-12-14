@@ -6,6 +6,8 @@ use App\Services\DeskClient;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use App\Models\Booking;
+use App\Models\PlaySession;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -75,3 +77,48 @@ Artisan::command('desks:read', function (DeskClient $client) {
 })->purpose('Read the desk heights and usage from the simulator');
 
 Schedule::command('desks:read')->everyFiveSeconds();
+
+Artisan::command('desks:token {deskId}', function (string $deskId) {
+
+    $desk = Desk::query()->FindorFail($deskId);
+
+    $plaintoken = bin2hex(random_bytes(32));//generates a random secret
+
+    $desk->api_token = hash('sha256', $plaintoken);
+    $desk->save(); //store the hash into database 
+
+    $this->info("API token created for {$desk->name}:");
+
+    $this->line($plaintoken); //display the token ONCE
+})->purpose('Generate an API token for a desk');
+
+Artisan::command('sessions:expire', function () {
+
+    $now = now();
+
+    // Find all sessions that have reached their end time.
+    $expiredSessions = PlaySession::query()
+        ->where('status', 'active')
+        ->whereNull('ended_at')
+        ->where('ends_at', '<=', $now)
+        ->update([
+            'status' => 'ended',
+            'ended_at' => $now,
+            'end_reason' => 'time_expired',
+        ]);
+
+    // Complete bookings that have ended.
+    $completedBookings = Booking::query()
+        ->where('status', 'active')
+        ->where('ends_at', '<=', $now)
+        ->update([
+            'status' => 'completed',
+        ]);
+
+    $this->info(
+        "Ended {$expiredSessions} sessions and completed {$completedBookings} bookings."
+    );
+
+})->purpose('End expired play sessions');
+
+Schedule::command('sessions:expire')->everyFiveSeconds();

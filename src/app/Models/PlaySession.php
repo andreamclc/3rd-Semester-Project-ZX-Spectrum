@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'ends_at',
     'ended_at',
     'status',
+    'end_reason',
 ])]
 class PlaySession extends Model
 {

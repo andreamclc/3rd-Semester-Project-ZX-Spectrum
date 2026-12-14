@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class BookingController extends Controller
 {
-    private const OPENING_TIME = '09:00';
+    private const OPENING_TIME = '00:00';
     private const CLOSING_TIME = '24:00';
     //display all desks and check their availability
     //for a selected time period  
