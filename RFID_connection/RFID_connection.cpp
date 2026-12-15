@@ -3,9 +3,11 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <MFRC522.h>
+#include "secrets.h"
+#include <HTTPClient.h>
 
 /*
-VCC -> 3V# (Pin 36)
+VCC -> 3V3 (Pin 36)
 GBD -> GND (Pin 38)
 RST (Reset) -> GPIO 9 (Pin 12)
 SDA (SS) -> GPIO 17 (Pin 22)
@@ -13,9 +15,7 @@ SCK -> GPIO 18 (Pin 24)
 MOSI -> GPIO 19 (Pin 25)
 MISO -> GPIO 16 (Pin 21)
 
-(these 2 should be chnged according to componets on Pico board)
-Green LED - Pin 6
-Red LED - Pin 7
+Button GP10, its red LED GP7
 */
 
 /*
@@ -32,90 +32,127 @@ Vlad -
 
 constexpr uint8_t RST_PIN = 9;   // GPIO 9
 constexpr uint8_t SS_PIN = 17;   // GPIO 17 (SDA)
-constexpr uint8_t LED_PIN_AUTHORISED = 6;   // Green LED
-constexpr uint8_t LED_PIN_NOT_AUTHORISED = 7;   // Red LED
+constexpr uint8_t BUTTON_PIN = 10;   
+constexpr uint8_t BUTTON_LED = 7;   // 2 flashes means working one means fail 
 
 MFRC522 mfrc522(SS_PIN, RST_PIN);
 
-byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
-byte readcard[4];  // current read tag
 
-
-int getid() {
-    // Look for new cards
-    if (!mfrc522.PICC_IsNewCardPresent()) {
-        return false;
+bool connectWifi() {
+    if (WiFi.status()== WL_CONNECTED) {
+        Serial.println("Connected to WiFi");
+        return true;
     }
 
-    // Select one of the cards
-    if (!mfrc522.PICC_ReadCardSerial()) {
-        return false;
+    Serial.print("Connecting to WiFi...");
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    for (int i=0; i < 30 && WiFi.status() != WL_CONNECTED; i++)
+    {
+        delay(500);
+        Serial.print(".");
     }
 
-    // Print UID in Hex format
-    Serial.print(F("\nCard UID:"));
-    for (byte i = 0; i < mfrc522.uid.size; i++) {
-        Serial.print(mfrc522.uid.uidByte[i] < 0x10 ? " 0" : " ");
-        Serial.print(mfrc522.uid.uidByte[i], HEX);
-    }
-    Serial.println();
-
-    for (int i=0; i<4; i++) {
-        readcard[i] = mfrc522.uid.uidByte[i]; //storing the UID of the tag in readcard
-        Serial.print(readcard[i], HEX);
-    }
-    Serial.print(" ");
-
-    return true;
+    bool ok = WiFi.status() == WL_CONNECTED;
+    Serial.println(ok ? " connected" : " failed");
+    return ok;
 }
 
+String readUid() {
+    String uid;
+    for (byte i = 0; i < mfrc522.uid.size; i++) {
+        char hex[3]; 
+        snprintf(hex, sizeof(hex), "%02X", mfrc522.uid.uidByte[i]);
+        uid += hex;
+    }
+    return uid;
+}
+
+bool sendRequest(const char *url, const String &payload)
+{
+    if (!connectWifi()) 
+        return false;
+
+    HTTPClient http;
+    if (!http.begin(url))
+        return false;
+
+    http.setTimeout(10000);
+    http.addHeader("Authorization", String("Bearer ") + DESK_TOKEN);
+    http.addHeader("Accept", "application/json");
+    http.addHeader("Content-Type", "application/json");
+
+    int code = http.POST(payload);
+    String body = code > 0 ? http.getString() : http.errorToString(code);
+    http.end();
+
+    Serial.printf("HTTP %d: %s\n", code, body.c_str());
+
+    return code == 200 && body.indexOf("\"status\":\"success\"") >= 0;
+}
+
+bool sendTap(const String &uid) 
+{
+    return sendRequest(API_URL, "{\"uid\":\"" + uid + "\"}");
+}
+
+void showResult(bool ok) 
+{
+
+    int flashes = ok ? 2 : 1;
+    for (int i = 0; i < flashes; i++) 
+    {
+        digitalWrite(BUTTON_LED, HIGH);
+        delay(300);
+        digitalWrite(BUTTON_LED, LOW);
+        delay(300);
+    }
+}
 
 void setup() {
     Serial.begin(115200);
-    while (!Serial); // Wait for Serial Monitor to open
+    // wait up to 3 s for the serial monitor, so it also runs without a PC
+    while (!Serial && millis() < 3000);
 
-    SPI.begin();     // Initialize SPI bus (uses default SPI0 pins: SCK=18, MOSI=19, MISO=16)
-    mfrc522.PCD_Init(); // Initialize MFRC522 card reader
+    pinMode(BUTTON_PIN, INPUT_PULLDOWN);   // pressed = HIGH
+    pinMode(BUTTON_LED, OUTPUT);
 
-    gpio_init(LED_PIN_AUTHORISED);
-    gpio_set_dir(LED_PIN_AUTHORISED, GPIO_OUT);
-    gpio_put(LED_PIN_AUTHORISED, false);
-
-    gpio_init(LED_PIN_NOT_AUTHORISED);
-    gpio_set_dir(LED_PIN_NOT_AUTHORISED, GPIO_OUT);
-    gpio_put(LED_PIN_NOT_AUTHORISED, false);
-
-    Serial.println(F("Pico W RFID Reader Initialized. Scan a card..."));
+    SPI.begin();
+    mfrc522.PCD_Init();
+    connectWifi();
+    Serial.println("Scan a card...");
 }
 
 
 void loop() {
-    bool success = getid();
-
-    if (success) {
-        bool match = false;
-        int numCards = sizeof(authorisedCards) / sizeof(authorisedCards[0]);
-        for (int i=0; i<numCards; i++) {
-            if(!memcmp(readcard, authorisedCards[i], 4)){
-                match = true;
-                break;
-            }
+    // button: switch between sitting and standing
+    if (digitalRead(BUTTON_PIN) == HIGH) {
+        delay(30);  // debounce
+        if (digitalRead(BUTTON_PIN) == HIGH) {
+            while (digitalRead(BUTTON_PIN) == HIGH) delay(10);  // one press, one request
+            digitalWrite(BUTTON_LED, HIGH);
+            showResult(sendRequest(TOGGLE_URL, "{}"));
         }
-
-        if (match) {
-            Serial.print("CARD AUTHORISED.");
-            gpio_put(LED_PIN_AUTHORISED, true);
-            sleep_ms(2000);
-            gpio_put(LED_PIN_AUTHORISED, false);
-        } else {
-            Serial.print("CARD NOT AUTHORISED.");
-            gpio_put(LED_PIN_NOT_AUTHORISED, true);
-            sleep_ms(2000);
-            gpio_put(LED_PIN_NOT_AUTHORISED, false);
-        }
-
-        // Halt communication
-        mfrc522.PICC_HaltA();
-        // mfrc522.PCD_StopCrypto1();
     }
+
+    // testing without a reader: type a UID in the serial monitor and press Enter
+    if (Serial.available()) {
+        String typed = Serial.readStringUntil('\n');
+        typed.trim();
+        if (typed.length() > 0) {
+            digitalWrite(BUTTON_LED, HIGH);
+            showResult(sendTap(typed));
+        }
+    }
+
+    // card: send the UID
+    if (!mfrc522.PICC_IsNewCardPresent() || !mfrc522.PICC_ReadCardSerial()) return;
+
+    String uid = readUid();
+    Serial.println("Card UID: " + uid);
+
+    digitalWrite(BUTTON_LED, HIGH);
+    showResult(sendTap(uid));
+
+    mfrc522.PICC_HaltA();
 }

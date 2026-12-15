@@ -7,6 +7,8 @@ use App\Models\Desk;
 use App\Models\PlaySession;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use App\Models\HeightChange;
+use Illuminate\Support\Facades\Log;
 
 
 class RfidSessionService 
@@ -79,44 +81,25 @@ class RfidSessionService
                     ];
                 }
             
-                // Find the last requested height.
-                $currentTarget = (int) (
-                    $lockedDesk->target_height
-                    ?? $lockedDesk->current_height
-                );
+                // find the last requested height
+                $previousHeight = $lockedDesk->target_height ?? $lockedDesk->current_height;
 
-                // Determine which preset the desk is currently closest to.
-                $distanceToStanding = abs(
-                    $currentTarget - $standingHeight
-                );
+                $target = $this->deskClient->moveTo($lockedDesk, (int) $standingHeight);
 
-                $distanceToSitting = abs(
-                    $currentTarget - $sittingHeight
-                );
+                $deskSession->update([
+                    'status' => 'ended',
+                    'ended_at' => $now,
+                    'end_reason' => 'check_out',
+                ]);
 
-                // If standing, switch to sitting.
-                // If sitting, switch to standing.
-                $nextMode = $distanceToStanding < $distanceToSitting
-                    ? 'sitting'
-                    : 'standing';
-
-                $nextHeight = $nextMode === 'sitting'
-                    ? $sittingHeight
-                    : $standingHeight;
-
-                // Send the movement command.
-                $target = $this->deskClient->moveTo(
-                    $lockedDesk,
-                    (int) $nextHeight
-                );
+                $this->logHeightChange($lockedDesk, $user->id, $deskSession->id, $previousHeight, $target);
 
                 return [
                     'ok' => true,
-                    'action' => 'height_changed',
-                    'height_mode' => $nextMode,
+                    'action' => 'check_out',
                     'session_id' => $deskSession->id,
-                    'message' => "Desk moving to {$nextMode} height.",
-                    'ends_at' => $deskSession->ends_at->toIso8601String(),
+                    'message' => 'Checked out.',
+                    'ended_at' => $now->toIso8601String(),
                     'target_height' => $target,
                 ];
             }
@@ -201,5 +184,63 @@ class RfidSessionService
                 'target_height' => $target,
             ];
         });
+    }
+
+    public function toggle(Desk $desk): array
+    {
+        return DB::transaction(function () use ($desk)
+        {
+            //lock the desks so other req wait(this is more for database tables than race conditions so we dont get partial writes)
+            $lockedDesk = Desk::query()
+                ->whereKey($desk->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $deskSession = PlaySession::query()
+                ->where('desk_id', $lockedDesk->id)
+                ->where('status', 'active')
+                ->whereNull('ended_at')
+                ->where('ends_at', '>', now())
+                ->lockForUpdate()
+                ->first();
+
+
+            if (! $deskSession){
+                return ['status' => 'rejected', 'message' => 'Nobody is checked in'];
+            }
+
+            // this basically loads the user, we could go with a simple bool is sitting go to standing 
+            // but if anything resets or crashes they might get desynced, 
+            // so this few lines of code take into account if the desk is closer to 
+            // sitting or to standing and goes to the oposite one
+            $user = User::findOrFail($deskSession->user_id);
+            $current = (int) ($lockedDesk->target_height ?? $lockedDesk->current_height);
+            $isStanding = abs($current - $user->standing_mm) < abs($current - $user->sitting_mm);
+            $height = (int) ($isStanding ? $user->sitting_mm : $user->standing_mm);
+            $target = $this->deskClient->moveTo($lockedDesk, $height);
+
+            $this->logHeightChange($lockedDesk, $user->id, $deskSession->id, $current, $target);
+
+             return $target === null
+                ? ['status' => 'rejected', 'message' => 'Desk unavailable.']
+                : ['status' => 'success', 'target_height' => $target];
+        });
+    }
+
+    private function logHeightChange(Desk $desk, int $userId, int $sessionId, ?int $from, ?int $to): void
+    {
+        if ($to === null) {
+            Log::warning('Desk height change failed', ['desk_id' => $desk->id, 'user_id' => $userId]);
+            return;
+        }
+
+        HeightChange::create([
+            'desk_id' => $desk->id,
+            'user_id' => $userId,
+            'play_session_id' => $sessionId,
+            'from_mm' => $from ?? $to,
+            'to_mm' => $to,
+            'reason' => 'preset',
+        ]);
     }
 }

@@ -125,4 +125,20 @@ class RfidController extends Controller
             'target_height' => $result['target_height'] ?? null,
         ]);
     }
+
+    public function toggle(Request $request, RfidSessionService $service): JsonResponse
+    {
+        $token = $request->bearerToken();
+        $desk = $token ? Desk::where('api_token',hash('sha256', $token))->first() : null;
+
+        if (! $desk)
+        {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'invalid desk token'
+            ]);
+        }
+
+        return response()->json($service->toggle($desk));
+    }
 }
