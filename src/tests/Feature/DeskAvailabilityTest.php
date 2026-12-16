@@ -121,6 +121,8 @@ class DeskAvailabilityTest extends TestCase
             ])
             ->assertRedirect(route('desks.index'))
             ->assertSessionHasErrors('booking');
+            
+        $this->assertDatabaseCount('bookings', 1);
     }
 
     public function test_booking_end_must_be_after_booking_start(): void
