@@ -14,7 +14,12 @@ return new class extends Migration
             $table->id();
             $table->string('uid', 16)->unique();   // normalized hex, no spaces, uppercase: "73E7E8FC"
             $table->string('label')->nullable();   // "Blank Card", "Chip", ...
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('user_id')
+                ->nullable()
+                ->constrained()
+                ->nullOnDelete();
+
+            $table->unique('user_id', 'cards_user_id_unique');
             $table->boolean('is_active')->default(true); // lets you disable a lost card without deleting it
             $table->dateTime('last_used_at')->nullable();
             $table->timestamps();
