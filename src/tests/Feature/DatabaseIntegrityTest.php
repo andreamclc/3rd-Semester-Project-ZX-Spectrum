@@ -43,21 +43,30 @@ class DatabaseIntegrityTest extends TestCase
     }
 
     public function test_a_user_cannot_be_assigned_more_than_one_rfid_card(): void
-    {
-        $user = User::factory()->create();
+{
+    $user = User::factory()->create();
 
-        Card::create([
-            'uid' => '73E7E8FC',
-            'user_id' => $user->id,
-        ]);
+    Card::create([
+        'uid' => '73E7E8FC',
+        'user_id' => $user->id,
+    ]);
 
-        $this->expectException(QueryException::class);
+    // verify that the first card was actually assigned
+    $this->assertDatabaseHas('cards', [
+        'uid' => '73E7E8FC',
+        'user_id' => $user->id,
+    ]);
 
-        Card::create([
-            'uid' => '93B0E8F6',
-            'user_id' => $user->id,
-        ]);
-    }
+    $this->expectException(QueryException::class);
+
+    DB::table('cards')->insert([
+        'uid' => '93B0E8F6',
+        'user_id' => $user->id,
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
 
     public function test_booking_foreign_key_rejects_a_nonexistent_user(): void
     {
