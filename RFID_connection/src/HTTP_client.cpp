@@ -44,36 +44,6 @@ static void http_err_callback(void *arg, err_t err) {
     }
 }
 
-bool initialize_wifi() {
-    Serial.println("Connecting to WiFi...");
-    int conn_try = 0;
-    
-    while (WiFi.status() != WL_CONNECTED && conn_try < 3) {
-        // Set station mode
-        WiFi.mode(WIFI_STA);
-        WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
-        // Wait up to 15 seconds for connection
-        int attempts = 0;
-        while (WiFi.status() != WL_CONNECTED && attempts < 60) {
-            delay(500);
-            Serial.print(".");
-            attempts++;
-        }
-        Serial.println();
-
-        conn_try++;
-    }
-
-    if (WiFi.status() != WL_CONNECTED) {
-        Serial.println("Failed to connect to Wi-Fi (Timeout or Wrong Credentials).");
-        Serial.println(WiFi.status());
-        return false;
-    }
-    
-    Serial.println("Connected to Wi-Fi successfully!");
-    return true;
-}
 
 static err_t http_connected_callback(void *arg, struct tcp_pcb *tpcb, err_t err) {
     Serial.println("Entered http_connected_callback");
@@ -105,6 +75,39 @@ static err_t http_connected_callback(void *arg, struct tcp_pcb *tpcb, err_t err)
     Serial.println("Outputted.");
     return ERR_OK;
 }
+
+
+bool initialize_wifi() {
+    Serial.println("Connecting to WiFi...");
+    int conn_try = 0;
+    
+    while (WiFi.status() != WL_CONNECTED && conn_try < 3) {
+        // Set station mode
+        WiFi.mode(WIFI_STA);
+        WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+        // Wait up to 15 seconds for connection
+        int attempts = 0;
+        while (WiFi.status() != WL_CONNECTED && attempts < 60) {
+            delay(500);
+            Serial.print(".");
+            attempts++;
+        }
+        Serial.println();
+
+        conn_try++;
+    }
+
+    if (WiFi.status() != WL_CONNECTED) {
+        Serial.println("Failed to connect to Wi-Fi (Timeout or Wrong Credentials).");
+        Serial.println(WiFi.status());
+        return false;
+    }
+    
+    Serial.println("Connected to Wi-Fi successfully!");
+    return true;
+}
+
 
 std::string make_http_get_request(const char* server_ip, uint16_t port, const char* path) {
     http_context_t ctx;
