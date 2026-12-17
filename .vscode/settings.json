@@ -1,5 +1,9 @@
 {
+<<<<<<< Updated upstream
 
     "cmake.sourceDirectory": "C:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection"
 
+=======
+    "cmake.sourceDirectory": "C:/3rd-Semester-Project-ZX-Spectrum/RFID_connection"
+>>>>>>> Stashed changes
 }

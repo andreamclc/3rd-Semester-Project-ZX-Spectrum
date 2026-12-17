@@ -39,9 +39,10 @@ MFRC522 mfrc522(SS_PIN, RST_PIN);
 
 // byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
 uint8_t readcard[4];  // current read tag
+bool firstLoop = true;
 
 
-int getid() {
+int get_id() {
     // Look for new cards
     if (!mfrc522.PICC_IsNewCardPresent()) {
         return false;
@@ -52,19 +53,19 @@ int getid() {
         return false;
     }
 
-    // Print UID in Hex format
-    Serial.print(F("\nCard UID:"));
-    for (uint8_t i = 0; i < mfrc522.uid.size; i++) {
-        Serial.print(mfrc522.uid.uidByte[i] < 0x10 ? " 0" : " ");
-        Serial.print(mfrc522.uid.uidByte[i], HEX);
-    }
-    Serial.println();
+    // // Print UID in Hex format
+    // Serial.print(F("\nCard UID:"));
+    // for (uint8_t i = 0; i < mfrc522.uid.size; i++) {
+    //     Serial.print(mfrc522.uid.uidByte[i] < 0x10 ? " 0" : " ");
+    //     Serial.print(mfrc522.uid.uidByte[i], HEX);
+    // }
+    // Serial.println();
 
     for (int i=0; i<4; i++) {
         readcard[i] = mfrc522.uid.uidByte[i]; //storing the UID of the tag in readcard
-        Serial.print(readcard[i], HEX);
+        // Serial.print(readcard[i], HEX);
     }
-    Serial.print(" ");
+    // Serial.print(" ");
 
     return true;
 }
@@ -78,22 +79,36 @@ string http_request(string request) {
 }
 
 
-bool ConfirmAccess(string json_string) {
-    JsonDocument doc;
+bool confirm_access(string json_string) {
+    int userID = -1;
+    bool hasAccess = false;
 
-    // 3. Deserialize the JSON string
-    DeserializationError error = deserializeJson(doc, json_string);
+    size_t bodyStart = json_string.find("\r\n\r\n");
+    std::string body = (bodyStart != std::string::npos)
+        ? json_string.substr(bodyStart + 4)
+        : json_string;
 
-    if (error) {
-        Serial.println(F("Failed to parse JSON."));
-        return false;
-    } else {
-        // 4. Extract the 'access' value directly as a boolean
-        bool hasAccess = doc["access"];
+    size_t jsonStart = body.find('{');
+    size_t jsonEnd = body.rfind('}');
 
-        return hasAccess;
+    if (jsonStart != std::string::npos && jsonEnd != std::string::npos && jsonEnd >= jsonStart) {
+        std::string jsonPayload = body.substr(jsonStart, jsonEnd - jsonStart + 1);
+
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, jsonPayload);
+
+        if (error) {
+            Serial.println(F(error.c_str()));
+            Serial.println(F("Failed to parse JSON."));
+        } else {
+            userID = doc["user_id"];
+            hasAccess = doc["access"];
+        }
     }
+    
+    return userID, hasAccess;
 }
+
 
 
 void setup() {
@@ -107,31 +122,34 @@ void setup() {
     pinMode(BUZZER_PIN, OUTPUT);
 
     initialize_wifi();
-
-    Serial.println(F("Pico W RFID Reader Initialized. Scan a card..."));
 }
 
 
 void loop() {
-    bool success = getid();
+    bool success = get_id();
 
+    if (firstLoop) {
+        Serial.println(F("\nPico W RFID Reader Initialized. Scan a card..."));
+        firstLoop = false;
+    }
     if (success) {
+        Serial.println("Card scanned. Authorising...");
         char path_buffer[64];
         // 2. Format the 4-byte readcard array into hex inside the buffer
         std::snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%02X%02X%02X%02X", 
                     readcard[0], readcard[1], readcard[2], readcard[3]);
         // 3. Convert the buffer into a std::string and make your request
-        Serial.println(path_buffer);
         std::string http_response = http_request(path_buffer);
         
-        Serial.println(http_response.c_str());
-        bool access = ConfirmAccess(http_response);
+        int userID;
+        bool access;
+        userID, access = confirm_access(http_response);
 
         if (access) {
-            Serial.print("CARD AUTHORISED.");
+            Serial.println("CARD AUTHORISED.");
             tone(BUZZER_PIN, 1500, 500);
         } else {
-            Serial.print("CARD NOT AUTHORISED.");
+            Serial.println("CARD NOT AUTHORISED.");
             for (int i=0; i<3; i++) {
                 tone(BUZZER_PIN, 1500, 100);
                 sleep_ms(150);
@@ -141,5 +159,6 @@ void loop() {
         // Halt communication
         mfrc522.PICC_HaltA();
         // mfrc522.PCD_StopCrypto1();
+        firstLoop = true;
     }
 }

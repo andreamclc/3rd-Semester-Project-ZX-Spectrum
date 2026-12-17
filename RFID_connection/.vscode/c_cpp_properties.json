@@ -8,7 +8,7 @@
         {
             "name": "PlatformIO",
             "includePath": [
-                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/src",
+                "c:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/WiFi/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/Updater/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/PicoOTA/src",
@@ -16,8 +16,8 @@
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/MD5Builder/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/lwIP_CYW43/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/lwIP_Ethernet/src",
-                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/ArduinoJson/src",
-                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/MFRC522/src",
+                "c:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/ArduinoJson/src",
+                "c:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/MFRC522/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/SPI/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040/api/deprecated",
@@ -178,7 +178,7 @@
             "browse": {
                 "limitSymbolsToIncludedHeaders": true,
                 "path": [
-                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/src",
+                    "c:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/WiFi/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/Updater/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/PicoOTA/src",
@@ -186,8 +186,8 @@
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/MD5Builder/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/lwIP_CYW43/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/lwIP_Ethernet/src",
-                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/ArduinoJson/src",
-                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/MFRC522/src",
+                    "c:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/ArduinoJson/src",
+                    "c:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/.pio/libdeps/picow/MFRC522/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/SPI/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040/api/deprecated",

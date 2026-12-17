@@ -8,8 +8,8 @@
         {
             "name": "PlatformIO",
             "includePath": [
-                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum",
-                "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/.pio/libdeps/picow/MFRC522/src",
+                "c:/3rd-Semester-Project-ZX-Spectrum",
+                "c:/3rd-Semester-Project-ZX-Spectrum/.pio/libdeps/picow/MFRC522/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/SPI/src",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040",
                 "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040/api/deprecated",
@@ -177,8 +177,8 @@
             "browse": {
                 "limitSymbolsToIncludedHeaders": true,
                 "path": [
-                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum",
-                    "c:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/.pio/libdeps/picow/MFRC522/src",
+                    "c:/3rd-Semester-Project-ZX-Spectrum",
+                    "c:/3rd-Semester-Project-ZX-Spectrum/.pio/libdeps/picow/MFRC522/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/libraries/SPI/src",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040",
                     "C:/Users/HP/.platformio/packages/framework-arduinopico/cores/rp2040/api/deprecated",
