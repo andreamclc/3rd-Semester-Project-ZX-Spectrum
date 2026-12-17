@@ -52,6 +52,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::post('/memberships/prices', [MembershipController::class, 'updatePrices'])->name('memberships.prices');
 
+    Route::get('/my-bookings', [BookingController::class, 'myBookings'])
+        ->name('bookings.mine');
+    Route::patch('/my-bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+        ->name('bookings.cancel');
+
     Route::get('/my-desk', [MyDeskController::class, 'show'])->name('my-desk');
     Route::post('/my-desk/heights', [MyDeskController::class, 'updateHeights'])->name('my-desk.heights');
     Route::post('/my-desk/move', [MyDeskController::class, 'moveToPreset'])->name('my-desk.move');

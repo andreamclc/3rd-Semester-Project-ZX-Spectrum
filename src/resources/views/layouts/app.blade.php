@@ -19,7 +19,12 @@
                 <a href="{{ route('memberships.index') }}">Memberships</a>
             @endif
             @if (!auth()->check() || !in_array(auth()->user()->role, ['manager', 'cleaning'], true))
-                <a href="{{ route('about') }}">About&nbsp;Us</a>
+                @if (auth()->check() && !in_array(auth()->user()->role, ['admin', 'manager', 'cleaning'], true))
+                    <a href="{{ route('bookings.mine') }}">Bookings</a>
+                @else
+                    <a href="{{ route('about') }}">About&nbsp;Us</a>
+                @endif
+
                 <a href="{{ route('faqs') }}">FAQs</a>
             @endif
             <a href="/" class="only-logged-in" onclick="logOut(event)">Log out</a>
