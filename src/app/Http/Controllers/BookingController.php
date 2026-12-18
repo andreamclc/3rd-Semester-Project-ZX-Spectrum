@@ -229,5 +229,20 @@ class BookingController extends Controller
 
         return null;
     }
+
+    public function cancel(Request $request, Booking $booking): RedirectResponse
+    {
+        $booking = $request->user()->bookings()->findOrFail($booking->getKey());
+
+        if ($booking->status !== 'active' || !$booking->starts_at->isFuture()) {
+            return back()->withErrors([
+                'booking' => 'Only upcoming active bookings can be cancelled.',
+            ]);
+        }
+
+        $booking->update(['status' => 'cancelled']);
+
+        return redirect()->route('bookings.mine')
+            ->with('status', 'Your booking has been cancelled.');
+    }
 }
-//fuck this

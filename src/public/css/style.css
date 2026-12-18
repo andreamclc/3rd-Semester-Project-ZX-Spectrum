@@ -833,6 +833,19 @@ input::placeholder {
   font-size: 22px;
 }
 
+.my-booking-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) 160px;
+}
+
+.my-booking-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.my-booking-actions:empty {
+  display: none;
+}
+
 .user-booking-row strong {
   font-size: 14px;
 }
@@ -1041,19 +1054,19 @@ input::placeholder {
 }
 
 input[type="datetime-local"] {
-    color: #222;
-    background-color: white;
-    color-scheme: light;
-    border: 1px solid #777;
+  color: #222;
+  background-color: white;
+  color-scheme: light;
+  border: 1px solid #777;
 }
 
-  input[type="datetime-local"]::-webkit-datetime-edit {
-    color: #222;
+input[type="datetime-local"]::-webkit-datetime-edit {
+  color: #222;
 }
 
-  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    opacity: 1;
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
 }
 
 .save-button {
