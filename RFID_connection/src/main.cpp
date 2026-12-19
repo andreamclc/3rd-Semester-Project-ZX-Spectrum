@@ -2,7 +2,6 @@
 #include "pico/stdlib.h"
 #include <Arduino.h>
 #include <SPI.h>
-#include <MFRC522.h>
 #include "HTTP_client.h"
 #include <string>
 #include <ArduinoJson.h>
@@ -35,12 +34,6 @@ Martina - 7B A7 A1 50
 Vlad - EB 69 1E 51
 */
 
-MFRC522 mfrc522(SS_PIN, RST_PIN);
-
-// byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
-uint8_t readcard[4];  // current read tag
-bool firstLoop = true;
-
 
 int get_id() {
     // Look for new cards
@@ -53,19 +46,9 @@ int get_id() {
         return false;
     }
 
-    // // Print UID in Hex format
-    // Serial.print(F("\nCard UID:"));
-    // for (uint8_t i = 0; i < mfrc522.uid.size; i++) {
-    //     Serial.print(mfrc522.uid.uidByte[i] < 0x10 ? " 0" : " ");
-    //     Serial.print(mfrc522.uid.uidByte[i], HEX);
-    // }
-    // Serial.println();
-
     for (int i=0; i<4; i++) {
         readcard[i] = mfrc522.uid.uidByte[i]; //storing the UID of the tag in readcard
-        // Serial.print(readcard[i], HEX);
     }
-    // Serial.print(" ");
 
     return true;
 }
@@ -73,26 +56,26 @@ int get_id() {
 
 string http_request(string request) {
     // Make the HTTP request using  HTTP_client module
-    std::string api_response = make_http_get_request(SERVER_IP, SERVER_PORT, request.c_str());
+    string api_response = make_http_get_request(SERVER_IP, SERVER_PORT, request.c_str());
 
     return api_response;
 }
 
 
-bool confirm_access(string json_string) {
+bool parse_json_access(string json_string) {
     int userID = -1;
     bool hasAccess = false;
 
     size_t bodyStart = json_string.find("\r\n\r\n");
-    std::string body = (bodyStart != std::string::npos)
+    string body = (bodyStart != string::npos)
         ? json_string.substr(bodyStart + 4)
         : json_string;
 
     size_t jsonStart = body.find('{');
     size_t jsonEnd = body.rfind('}');
 
-    if (jsonStart != std::string::npos && jsonEnd != std::string::npos && jsonEnd >= jsonStart) {
-        std::string jsonPayload = body.substr(jsonStart, jsonEnd - jsonStart + 1);
+    if (jsonStart != string::npos && jsonEnd != string::npos && jsonEnd >= jsonStart) {
+        string jsonPayload = body.substr(jsonStart, jsonEnd - jsonStart + 1);
 
         JsonDocument doc;
         DeserializationError error = deserializeJson(doc, jsonPayload);
@@ -110,40 +93,51 @@ bool confirm_access(string json_string) {
 }
 
 
+string parse_json_height(string json_string) {
+    bool moveSuccess = false;
+    string moveError;
 
-void setup() {
-    Serial.begin(115200);
-    while (!Serial); // Wait for Serial Monitor to open
-    delay(1000);
+    size_t bodyStart = json_string.find("\r\n\r\n");
+    string body = (bodyStart != string::npos)
+        ? json_string.substr(bodyStart + 4)
+        : json_string;
 
-    SPI.begin();     // Initialize SPI bus (uses default SPI0 pins: SCK=18, MOSI=19, MISO=16)
-    mfrc522.PCD_Init(); // Initialize MFRC522 card reader
+    size_t jsonStart = body.find('{');
+    size_t jsonEnd = body.rfind('}');
 
-    pinMode(BUZZER_PIN, OUTPUT);
+    if (jsonStart != string::npos && jsonEnd != string::npos && jsonEnd >= jsonStart) {
+        string jsonPayload = body.substr(jsonStart, jsonEnd - jsonStart + 1);
 
-    initialize_wifi();
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, jsonPayload);
+
+        if (error) {
+            Serial.println(F(error.c_str()));
+            Serial.println(F("Failed to parse JSON."));
+        } else {
+            moveSuccess = doc["success"];
+            moveError = doc["error"].as<string>();
+        }
+    }
+    
+    return moveSuccess, moveError;
 }
 
 
-void loop() {
-    bool success = get_id();
-
-    if (firstLoop) {
-        Serial.println(F("\nPico W RFID Reader Initialized. Scan a card..."));
-        firstLoop = false;
-    }
-    if (success) {
+bool handle_auth() {
+    try {
         Serial.println("Card scanned. Authorising...");
+
         char path_buffer[64];
-        // 2. Format the 4-byte readcard array into hex inside the buffer
-        std::snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%02X%02X%02X%02X", 
+        // Format the 4-byte readcard array into the request address
+        snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%02X%02X%02X%02X", 
                     readcard[0], readcard[1], readcard[2], readcard[3]);
-        // 3. Convert the buffer into a std::string and make your request
-        std::string http_response = http_request(path_buffer);
+
+        // make request, receive response
+        string http_response = http_request(path_buffer);
         
-        int userID;
-        bool access;
-        userID, access = confirm_access(http_response);
+        // parse json response, get specific data I need
+        userID, access = parse_json_access(http_response);
 
         if (access) {
             Serial.println("CARD AUTHORISED.");
@@ -155,10 +149,108 @@ void loop() {
                 sleep_ms(150);
             }
         }
+        
+        return true;
 
-        // Halt communication
-        mfrc522.PICC_HaltA();
-        // mfrc522.PCD_StopCrypto1();
-        firstLoop = true;
+    } catch (const exception& e) {  // catch unforseen error
+        Serial.print("\nAn error had occured during authorisation: ");
+        Serial.print(e.what());
+        Serial.println();
+
+        return false;
     }
+}
+
+
+void handle_height() {
+    try {
+        Serial.println("Button pressed. Changing height...");
+
+        char path_buffer[64];
+        // Format the userID int into the request address
+        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", userID);
+
+        // make request, receive response
+        string http_response = http_request(path_buffer);
+        
+        // parse json response, get specific data I need
+        moveSuccess, error = parse_json_height(http_response);
+
+        if (moveSuccess) {
+            Serial.println("DESK MOVED.");
+            tone(BUZZER_PIN, 1500, 500);
+        } else {
+            Serial.println("ERROR MOVING DESK:");
+            Serial.println(error.c_str());
+        }
+
+    } catch (const exception& e) {  // catch unforseen error
+        Serial.print("\nAn error had occured during height change: ");
+        Serial.print(e.what());
+        Serial.println();
+    }
+}
+
+
+void setup() {
+    Serial.begin(115200);
+    while (!Serial); // Wait for Serial Monitor to open
+    delay(1000);
+
+    SPI.begin();     // Initialize SPI bus (uses default SPI0 pins: SCK=18, MOSI=19, MISO=16)
+    mfrc522.PCD_Init(); // Initialize MFRC522 card reader
+
+    pinMode(BUZZER_PIN, OUTPUT);
+    pinMode(BUTTON_PIN, INPUT_PULLUP);
+
+    initialize_wifi();
+}
+
+
+void loop() {
+    bool idRead = get_id();
+
+    if (firstLoop) {
+        Serial.println(F("\nPico W RFID Reader Initialized. Scan a card..."));
+        firstLoop = false;
+    }
+    
+    if (idRead) {
+        if (!sessionRunning) {
+            bool authSuccess = handle_auth();
+
+            if (authSuccess) {
+                sessionRunning = true;
+            }
+
+            // Halt communication
+            mfrc522.PICC_HaltA();
+            firstLoop = true;
+
+        } else {
+            // check out
+            sessionRunning = false;
+        }
+    }
+
+    int reading = digitalRead(BUTTON_PIN);
+
+    if (reading != lastReading) {
+        lastDebounceTime = millis();
+    }
+
+    if ((millis() - lastDebounceTime) > DEBOUNCE_MS) {
+        if (reading != lastStableState) {
+            lastStableState = reading;
+
+            // Trigger once when button transitions to pressed (LOW)
+            if (lastStableState == LOW) {
+                if (sessionRunning) {
+                    handle_height();
+                }
+            }
+        }
+    }
+
+    lastReading = reading;
 }

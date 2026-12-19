@@ -9,14 +9,6 @@
 #include "config.h"
 
 
-// Context structure to store response data and completion status across callbacks
-typedef struct {
-    std::string response_data;
-    bool complete;
-    const char* path;
-} http_context_t;
-
-
 bool initialize_wifi() {
     Serial.println("Connecting to WiFi...");
     int conn_try = 0;

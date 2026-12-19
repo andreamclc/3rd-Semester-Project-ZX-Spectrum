@@ -354,6 +354,7 @@
                 "PICO_CYW43_SUPPORTED=1",
                 "CYW43_PIN_WL_DYNAMIC=1",
                 "ARDUINO_RASPBERRY_PI_PICO_W",
+                "PIO_FRAMEWORK_ARDUINO_ENABLE_EXCEPTIONS",
                 "CFG_TUSB_MCU=OPT_MCU_RP2040",
                 "CFG_TUSB_OS=OPT_OS_PICO",
                 "CYW43_DEFAULT_PIN_WL_CLOCK=29u",

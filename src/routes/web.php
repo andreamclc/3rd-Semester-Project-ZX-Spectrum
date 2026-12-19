@@ -33,6 +33,5 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/verify-access/{rfid}', AuthorisationController::class);
-Route::get('/sittingHeight/{uid}', SittingHeightController::class);
-Route::get('/standingHeight/{uid}', StandingHeightController::class);
+Route::get('/change-height/{rfid}', ChangeHeightController::class);
 

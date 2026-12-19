@@ -1,8 +1,20 @@
 #pragma once
 
+#include <MFRC522.h>
+#include <string>
+
+// Context structure to store response data and completion status across callbacks
+typedef struct {
+    std::string response_data;
+    bool complete;
+    const char* path;
+} http_context_t;
+
 constexpr uint8_t RST_PIN = 9;   // GPIO 9
 constexpr uint8_t SS_PIN = 17;   // GPIO 17 (SDA)
 constexpr uint8_t BUZZER_PIN = 20;   // Buzzer
+constexpr uint8_t BUTTON_PIN = 10;   // Button
+constexpr unsigned long DEBOUNCE_MS = 50;
 
 // wifi has to be set to 2.4Ghz and WPA-2 security
 #define WIFI_SSID "Zyxel_C0B1"
@@ -15,3 +27,17 @@ constexpr uint8_t BUZZER_PIN = 20;   // Buzzer
 // Pico and laptop should be on the same network
 #define SERVER_IP "192.168.1.222"
 #define SERVER_PORT 8080
+
+MFRC522 mfrc522(SS_PIN, RST_PIN);
+
+// byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
+uint8_t readcard[4];  // current read tag
+bool firstLoop = true;
+bool sessionRunning = false;
+int lastStableState = HIGH;
+int lastReading = HIGH;
+unsigned long lastDebounceTime = 0;
+int userID;
+bool access;
+bool moveSuccess;
+string error;
