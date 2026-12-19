@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 class AuthorisationController extends Controller
 {
-    public function __invoke($$userID)
+    public function __invoke($userID)
     {
         // Get the desk where the user is currently checked in
         $now = now()->format('Y-m-d H:i:s');

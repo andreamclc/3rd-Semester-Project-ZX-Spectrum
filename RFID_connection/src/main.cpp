@@ -178,7 +178,6 @@ void handle_height() {
 
         if (moveSuccess) {
             Serial.println("DESK MOVED.");
-            tone(BUZZER_PIN, 1500, 500);
         } else {
             Serial.println("ERROR MOVING DESK:");
             Serial.println(error.c_str());
@@ -188,6 +187,43 @@ void handle_height() {
         Serial.print("\nAn error had occured during height change: ");
         Serial.print(e.what());
         Serial.println();
+    }
+}
+
+
+bool handle_check_out() {
+    try {
+        Serial.println("Checking out...");
+
+        char path_buffer[64];
+        // Format the userID int into the request address
+        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", userID);
+
+        // make request, receive response
+        string http_response = http_request(path_buffer);
+        
+        // parse json response, get specific data I need
+        checkOutSuccess, error = parse_json_access(http_response);
+
+        if (access) {
+            Serial.println("CHECKED OUT.");
+            tone(BUZZER_PIN, 1500, 500);
+        } else {
+            Serial.println("CHECK OUT FAILED. PLEASE TRY AGAIN.");
+            for (int i=0; i<3; i++) {
+                tone(BUZZER_PIN, 1500, 100);
+                sleep_ms(150);
+            }
+        }
+        
+        return true;
+
+    } catch (const exception& e) {  // catch unforseen error
+        Serial.print("\nAn error had occured during check out: ");
+        Serial.print(e.what());
+        Serial.println();
+
+        return false;
     }
 }
 
@@ -214,7 +250,7 @@ void loop() {
         Serial.println(F("\nPico W RFID Reader Initialized. Scan a card..."));
         firstLoop = false;
     }
-    
+
     if (idRead) {
         if (!sessionRunning) {
             bool authSuccess = handle_auth();
@@ -228,8 +264,10 @@ void loop() {
             firstLoop = true;
 
         } else {
-            // check out
-            sessionRunning = false;
+            
+            if (handle_check_out()) {
+                sessionRunning = false;
+            }
         }
     }
 

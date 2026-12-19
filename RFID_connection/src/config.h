@@ -40,4 +40,5 @@ unsigned long lastDebounceTime = 0;
 int userID;
 bool access;
 bool moveSuccess;
+bool checkOutSuccess;
 string error;
