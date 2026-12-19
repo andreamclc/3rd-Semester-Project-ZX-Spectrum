@@ -141,9 +141,41 @@ bool handle_auth() {
 
         if (access) {
             Serial.println("CARD AUTHORISED.");
-            tone(BUZZER_PIN, 1500, 500);
         } else {
             Serial.println("CARD NOT AUTHORISED.");
+        }
+        
+        return true;
+
+    } catch (const exception& e) {  // catch unforseen error
+        Serial.print("\nAn error had occured during authorisation: ");
+        Serial.print(e.what());
+        Serial.println();
+
+        return false;
+    }
+}
+
+
+bool handle_check_in() {
+    try {
+        Serial.println("Checking in...");
+
+        char path_buffer[64];
+        // Format the userID int into the request address
+        snprintf(path_buffer, sizeof(path_buffer), "/check-in/%d", userID);
+
+        // make request, receive response
+        string http_response = http_request(path_buffer);
+        
+        // parse json response, get specific data I need
+        checkOutSuccess, error = parse_json_access(http_response);
+
+        if (access) {
+            Serial.println("CHECKED IN.");
+            tone(BUZZER_PIN, 1500, 500);
+        } else {
+            Serial.println("CHECK IN FAILED. PLEASE TRY AGAIN.");
             for (int i=0; i<3; i++) {
                 tone(BUZZER_PIN, 1500, 100);
                 sleep_ms(150);
@@ -153,7 +185,44 @@ bool handle_auth() {
         return true;
 
     } catch (const exception& e) {  // catch unforseen error
-        Serial.print("\nAn error had occured during authorisation: ");
+        Serial.print("\nAn error had occured during check in: ");
+        Serial.print(e.what());
+        Serial.println();
+
+        return false;
+    }
+}
+
+
+bool handle_check_out() {
+    try {
+        Serial.println("Checking out...");
+
+        char path_buffer[64];
+        // Format the userID int into the request address
+        snprintf(path_buffer, sizeof(path_buffer), "/check-out/%d", userID);
+
+        // make request, receive response
+        string http_response = http_request(path_buffer);
+        
+        // parse json response, get specific data I need
+        checkOutSuccess, error = parse_json_access(http_response);
+
+        if (access) {
+            Serial.println("CHECKED OUT.");
+            tone(BUZZER_PIN, 1500, 500);
+        } else {
+            Serial.println("CHECK OUT FAILED. PLEASE TRY AGAIN.");
+            for (int i=0; i<3; i++) {
+                tone(BUZZER_PIN, 1500, 100);
+                sleep_ms(150);
+            }
+        }
+        
+        return true;
+
+    } catch (const exception& e) {  // catch unforseen error
+        Serial.print("\nAn error had occured during check out: ");
         Serial.print(e.what());
         Serial.println();
 
@@ -191,42 +260,6 @@ void handle_height() {
 }
 
 
-bool handle_check_out() {
-    try {
-        Serial.println("Checking out...");
-
-        char path_buffer[64];
-        // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", userID);
-
-        // make request, receive response
-        string http_response = http_request(path_buffer);
-        
-        // parse json response, get specific data I need
-        checkOutSuccess, error = parse_json_access(http_response);
-
-        if (access) {
-            Serial.println("CHECKED OUT.");
-            tone(BUZZER_PIN, 1500, 500);
-        } else {
-            Serial.println("CHECK OUT FAILED. PLEASE TRY AGAIN.");
-            for (int i=0; i<3; i++) {
-                tone(BUZZER_PIN, 1500, 100);
-                sleep_ms(150);
-            }
-        }
-        
-        return true;
-
-    } catch (const exception& e) {  // catch unforseen error
-        Serial.print("\nAn error had occured during check out: ");
-        Serial.print(e.what());
-        Serial.println();
-
-        return false;
-    }
-}
-
 
 void setup() {
     Serial.begin(115200);
@@ -256,7 +289,9 @@ void loop() {
             bool authSuccess = handle_auth();
 
             if (authSuccess) {
+                if (handle_check_in()) {
                 sessionRunning = true;
+            }
             }
 
             // Halt communication

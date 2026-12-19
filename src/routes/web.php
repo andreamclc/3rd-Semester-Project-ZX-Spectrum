@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/verify-access/{rfid}', AuthorisationController::class);
-Route::get('/change-height/{userID}', ChangeHeightController::class);
+Route::get('/check-in/{userID}', CheckInController::class);
 Route::get('/check-out/{userID}', CheckOutController::class);
+Route::get('/change-height/{userID}', ChangeHeightController::class);
 
