@@ -39,6 +39,7 @@ int lastReading = HIGH;
 unsigned long lastDebounceTime = 0;
 int userID;
 bool access;
-bool moveSuccess;
+bool checkInSuccess;
 bool checkOutSuccess;
+bool moveSuccess;
 string error;

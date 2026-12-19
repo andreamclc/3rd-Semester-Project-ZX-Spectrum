@@ -169,7 +169,7 @@ bool handle_check_in() {
         string http_response = http_request(path_buffer);
         
         // parse json response, get specific data I need
-        checkOutSuccess, error = parse_json_access(http_response);
+        checkInSuccess, error = parse_json_access(http_response);
 
         if (access) {
             Serial.println("CHECKED IN.");
@@ -290,8 +290,8 @@ void loop() {
 
             if (authSuccess) {
                 if (handle_check_in()) {
-                sessionRunning = true;
-            }
+                    sessionRunning = true;
+                }
             }
 
             // Halt communication
