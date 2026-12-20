@@ -62,10 +62,7 @@ string http_request(string request) {
 }
 
 
-bool parse_json_access(string json_string) {
-    int userID = -1;
-    bool hasAccess = false;
-
+AuthenticationResult parse_json_access(string json_string) {
     size_t bodyStart = json_string.find("\r\n\r\n");
     string body = (bodyStart != string::npos)
         ? json_string.substr(bodyStart + 4)
@@ -81,22 +78,19 @@ bool parse_json_access(string json_string) {
         DeserializationError error = deserializeJson(doc, jsonPayload);
 
         if (error) {
-            Serial.println(F(error.c_str()));
-            Serial.println(F("Failed to parse JSON."));
+            authResult.userID = -1;
+            authResult.access = false;
         } else {
-            userID = doc["user_id"];
-            hasAccess = doc["access"];
+            authResult.userID = doc["user_id"];
+            authResult.access = doc["access"];
         }
     }
-    
-    return userID, hasAccess;
+
+    return authResult;
 }
 
 
-string parse_json_height(string json_string) {
-    bool moveSuccess = false;
-    string moveError;
-
+ActionResult parse_json_check_in_out_and_height(string json_string) {
     size_t bodyStart = json_string.find("\r\n\r\n");
     string body = (bodyStart != string::npos)
         ? json_string.substr(bodyStart + 4)
@@ -112,15 +106,15 @@ string parse_json_height(string json_string) {
         DeserializationError error = deserializeJson(doc, jsonPayload);
 
         if (error) {
-            Serial.println(F(error.c_str()));
-            Serial.println(F("Failed to parse JSON."));
+            actResult.success = false;
+            actResult.responseError = error.c_str();
         } else {
-            moveSuccess = doc["success"];
-            moveError = doc["error"].as<string>();
+            actResult.success = doc["success"] | false;
+            actResult.responseError = doc["error"].as<string>();
         }
     }
-    
-    return moveSuccess, moveError;
+
+    return actResult;
 }
 
 
@@ -128,7 +122,6 @@ bool handle_auth() {
     try {
         Serial.println("Card scanned. Authorising...");
 
-        char path_buffer[64];
         // Format the 4-byte readcard array into the request address
         snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%02X%02X%02X%02X", 
                     readcard[0], readcard[1], readcard[2], readcard[3]);
@@ -137,15 +130,20 @@ bool handle_auth() {
         string http_response = http_request(path_buffer);
         
         // parse json response, get specific data I need
-        userID, access = parse_json_access(http_response);
+        authResult = parse_json_access(http_response);
 
-        if (access) {
+        if (authResult.access) {
             Serial.println("CARD AUTHORISED.");
+            return true;
         } else {
             Serial.println("CARD NOT AUTHORISED.");
+            for (int i=0; i<3; i++) {
+                tone(BUZZER_PIN, 1500, 100);
+                sleep_ms(150);
+            }
+
+            return false;
         }
-        
-        return true;
 
     } catch (const exception& e) {  // catch unforseen error
         Serial.print("\nAn error had occured during authorisation: ");
@@ -157,29 +155,31 @@ bool handle_auth() {
 }
 
 
-bool handle_check_in() {
+bool handle_check_in(AuthenticationResult authResult) {
     try {
         Serial.println("Checking in...");
 
-        char path_buffer[64];
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/check-in/%d", userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/check-in/%d", authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
         
         // parse json response, get specific data I need
-        checkInSuccess, error = parse_json_access(http_response);
+        actResult = parse_json_check_in_out_and_height(http_response);
 
-        if (access) {
+        if (actResult.success) {
             Serial.println("CHECKED IN.");
             tone(BUZZER_PIN, 1500, 500);
         } else {
             Serial.println("CHECK IN FAILED. PLEASE TRY AGAIN.");
+            Serial.println(actResult.responseError.c_str());
             for (int i=0; i<3; i++) {
                 tone(BUZZER_PIN, 1500, 100);
                 sleep_ms(150);
             }
+            
+            return false;
         }
         
         return true;
@@ -194,29 +194,31 @@ bool handle_check_in() {
 }
 
 
-bool handle_check_out() {
+bool handle_check_out(AuthenticationResult authResult) {
     try {
         Serial.println("Checking out...");
 
-        char path_buffer[64];
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/check-out/%d", userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/check-out/%d", authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
         
         // parse json response, get specific data I need
-        checkOutSuccess, error = parse_json_access(http_response);
+        actResult = parse_json_check_in_out_and_height(http_response);
 
-        if (access) {
+        if (actResult.success) {
             Serial.println("CHECKED OUT.");
             tone(BUZZER_PIN, 1500, 500);
         } else {
             Serial.println("CHECK OUT FAILED. PLEASE TRY AGAIN.");
+            Serial.println(actResult.responseError.c_str());
             for (int i=0; i<3; i++) {
                 tone(BUZZER_PIN, 1500, 100);
                 sleep_ms(150);
             }
+
+            return false;
         }
         
         return true;
@@ -231,25 +233,25 @@ bool handle_check_out() {
 }
 
 
-void handle_height() {
+void handle_height(AuthenticationResult authResult) {
     try {
         Serial.println("Button pressed. Changing height...");
 
         char path_buffer[64];
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
         
         // parse json response, get specific data I need
-        moveSuccess, error = parse_json_height(http_response);
+        actResult = parse_json_check_in_out_and_height(http_response);
 
-        if (moveSuccess) {
+        if (actResult.success) {
             Serial.println("DESK MOVED.");
         } else {
-            Serial.println("ERROR MOVING DESK:");
-            Serial.println(error.c_str());
+            Serial.println("ERROR MOVING DESK.");
+            Serial.println(actResult.responseError.c_str());
         }
 
     } catch (const exception& e) {  // catch unforseen error
@@ -258,7 +260,6 @@ void handle_height() {
         Serial.println();
     }
 }
-
 
 
 void setup() {
@@ -289,21 +290,25 @@ void loop() {
             bool authSuccess = handle_auth();
 
             if (authSuccess) {
-                if (handle_check_in()) {
+                if (handle_check_in(authResult)) {
                     sessionRunning = true;
+                } else {
+                    firstLoop = true;
                 }
+            } else {
+                firstLoop = true;
             }
-
-            // Halt communication
-            mfrc522.PICC_HaltA();
-            firstLoop = true;
 
         } else {
             
-            if (handle_check_out()) {
+            if (handle_check_out(authResult)) {
                 sessionRunning = false;
+                firstLoop = true;
             }
         }
+
+        // Halt communication
+        mfrc522.PICC_HaltA();
     }
 
     int reading = digitalRead(BUTTON_PIN);
@@ -319,7 +324,7 @@ void loop() {
             // Trigger once when button transitions to pressed (LOW)
             if (lastStableState == LOW) {
                 if (sessionRunning) {
-                    handle_height();
+                    handle_height(authResult);
                 }
             }
         }

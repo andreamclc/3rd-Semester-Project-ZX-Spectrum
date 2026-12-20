@@ -6,8 +6,9 @@ use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthorisationController;
 use App\Http\Controllers\UserIdentificationController;
-use App\Http\Controllers\SittingHeightController;
-use App\Http\Controllers\StandingHeightController;
+use App\Http\Controllers\CheckInController;
+use App\Http\Controllers\CheckOutController;
+use App\Http\Controllers\ChangeHeightController;
 
 Route::view('/', 'home');
 Route::get('/desks', [BookingController::class, 'index'])->name('desks.index');

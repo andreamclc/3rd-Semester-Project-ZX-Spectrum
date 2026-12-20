@@ -34,7 +34,7 @@ class AuthorisationController extends Controller
             [
                 'time_start' => $now,
                 'time_end'   => $now,
-                'user_id'    => $userId,
+                'user_id'    => $userId
             ]
         );
 

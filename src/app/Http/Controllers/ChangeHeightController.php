@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use App\Services\DeskClient;
+use App\Models\Desk;
 
-class AuthorisationController extends Controller
+class ChangeHeightController extends Controller
 {
     public function __invoke($userID)
     {
@@ -14,55 +16,58 @@ class AuthorisationController extends Controller
 
         $deskID = DB::select(
             'SELECT desk_id 
-            FROM play_sessions
-            WHERE started_at <= :time_start
+            FROM bookings
+            WHERE starts_at <= :time_start
             AND ends_at > :time_end
             AND user_id = :user_id',
             [
                 'time_start' => $now,
                 'time_end'   => $now,
-                'user_id'    => $userID,
+                'user_id'    => $userID
             ]
         );
 
         if (empty($deskID)) {
             return response()->json(['success' => false, 'error' => 'deskID is empty']);
         }
-        
-        $deskInfo = desk($deskID);
 
-        if (empty($deskInfo)) {
-            return response()->json(['success' => false, 'error' => 'deskInfo is empty']);
-        }
-
-        $currHeight = $deskInfo[0]->current_height;
+        $deskID = $deskID[0]->desk_id;
 
         $userHeights = DB::select(
             'SELECT sitting_mm, standing_mm
             FROM users
-            WHERE user_id = :user_id',
-            [
-                'user_id'    => $userID,
-            ]
+            WHERE id = :user_id',
+            ['user_id' => $userID]
         );
 
         if (empty($userHeights)) {
             return response()->json(['success' => false, 'error' => 'userHeights is empty']);
         }
 
-        $sittingHeight = $userHeights[0]->sititng_mm;
-        $standingHeight = $userHeights[0]->standing_mm;
+        $desk = Desk::find($deskID);
+
+        if (!$desk) {
+            return response()->json(['success' => false, 'error' => 'Desk not found.']);
+        }
 
         try {
-            if ($currHeight == $sittingHeight) {
-                moveTo(Desk $deskID, int $standingHeight);
-            } elseif ($currHeight == $standingHeight) {
-                moveTo(Desk $deskID, int $sittingHeight);
+            $deskClient = new DeskClient();
+            $currHeight = $desk->current_height;
+            $sittingHeight = (int) $userHeights[0]->sitting_mm;
+            $standingHeight = (int) $userHeights[0]->standing_mm;
+
+            if (abs($currHeight - $sittingHeight) <= 2) {
+                $desk->target_height = (int) $standingHeight;
+                $deskClient->moveTo($desk, $standingHeight);
+            } elseif (abs($currHeight - $standingHeight) <= 2) {
+                $desk->target_height = (int) $sittingHeight;
+                $deskClient->moveTo($desk, $sittingHeight);
             } else {
-                moveTo(Desk $deskID, int $sittingHeight);  // if desk is in an unexpected position, default to sitting height
+                $desk->target_height = (int) $sittingHeight;
+                $deskClient->moveTo($desk, $sittingHeight);  // if desk is in an unexpected position, default to sitting height
             }
-        } catch {
-            return response()->json(['success' => false, 'error' => 'Eror moving desk.']);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'error' => $e->getMessage()]);
         }
 
         return response()->json(['success' => true, 'error' => '']);

@@ -10,6 +10,16 @@ typedef struct {
     const char* path;
 } http_context_t;
 
+struct AuthenticationResult {
+    int userID;
+    bool access;
+};
+
+struct ActionResult {
+    bool success;
+    std::string responseError;
+};
+
 constexpr uint8_t RST_PIN = 9;   // GPIO 9
 constexpr uint8_t SS_PIN = 17;   // GPIO 17 (SDA)
 constexpr uint8_t BUZZER_PIN = 20;   // Buzzer
@@ -28,18 +38,15 @@ constexpr unsigned long DEBOUNCE_MS = 50;
 #define SERVER_IP "192.168.1.222"
 #define SERVER_PORT 8080
 
-MFRC522 mfrc522(SS_PIN, RST_PIN);
+extern MFRC522 mfrc522;
 
 // byte authorisedCards[][4] = {{0x93,0xB0,0xE8,0xF6}};  // approved tags
-uint8_t readcard[4];  // current read tag
-bool firstLoop = true;
-bool sessionRunning = false;
-int lastStableState = HIGH;
-int lastReading = HIGH;
-unsigned long lastDebounceTime = 0;
-int userID;
-bool access;
-bool checkInSuccess;
-bool checkOutSuccess;
-bool moveSuccess;
-string error;
+extern uint8_t readcard[4];  // current read tag
+extern char path_buffer[64];
+extern bool firstLoop;
+extern bool sessionRunning;
+extern int lastStableState;
+extern int lastReading;
+extern unsigned long lastDebounceTime;
+extern AuthenticationResult authResult;
+extern ActionResult actResult;
