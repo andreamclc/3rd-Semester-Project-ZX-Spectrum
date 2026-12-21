@@ -9,6 +9,7 @@ use App\Http\Controllers\UserIdentificationController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\CheckOutController;
 use App\Http\Controllers\ChangeHeightController;
+use App\Http\Controllers\TimeExtentionController;
 
 Route::view('/', 'home');
 Route::get('/desks', [BookingController::class, 'index'])->name('desks.index');
@@ -34,7 +35,8 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/verify-access/{rfid}', AuthorisationController::class);
-Route::get('/check-in/{userID}', CheckInController::class);
-Route::get('/check-out/{userID}', CheckOutController::class);
-Route::get('/change-height/{userID}', ChangeHeightController::class);
+Route::get('/check-in/{ControllerAtDeskID}/{userID}', CheckInController::class);
+Route::get('/check-out/{ControllerAtDeskID}/{userID}', CheckOutController::class);
+Route::get('/change-height/{ControllerAtDeskID}/{userID}', ChangeHeightController::class);
+Route::get('/time-change/{userID}', TimeExtentionController::class);
 

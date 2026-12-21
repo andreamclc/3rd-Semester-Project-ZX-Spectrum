@@ -7,32 +7,12 @@
 #include <ArduinoJson.h>
 #include "pico/cyw43_arch.h"
 #include "config.h"
+#include "helpers.h"
+#include <ctime>
+#include <cstdlib>
+#include <WiFi.h>
 
 using namespace std;
-
-/*
-VCC -> 3V# (Pin 36)
-GBD -> GND (Pin 38)
-RST (Reset) -> GPIO 9 (Pin 12)
-SDA (SS) -> GPIO 17 (Pin 22)
-SCK -> GPIO 18 (Pin 24)
-MOSI -> GPIO 19 (Pin 25)
-MISO -> GPIO 16 (Pin 21)
-
-Speaker (beeper) is already on the board. (GP20)
-*/
-
-/*
-Blank Card - 73 E7 E8 FC
-Chip - 93 B0 E8 F6
-
-Andrea - 6B 41 20 51
-Bianka - 2B 5D 30 51
-Claudiu - 9B 1F B1 4C
-Gosia - 0B BE 8F 50
-Martina - 7B A7 A1 50
-Vlad - EB 69 1E 51
-*/
 
 
 int get_id() {
@@ -83,6 +63,11 @@ AuthenticationResult parse_json_access(string json_string) {
         } else {
             authResult.userID = doc["user_id"];
             authResult.access = doc["access"];
+            authResult.role = doc["role"].as<string>();
+
+            authResult.endsAt = doc["ends_at"].as<time_t>();
+            std::tm copenhagen_tm{};
+            localtime_r(&authResult.endsAt, &copenhagen_tm);
         }
     }
 
@@ -118,7 +103,35 @@ ActionResult parse_json_check_in_out_and_height(string json_string) {
 }
 
 
-bool handle_auth() {
+time_t parse_json_time_change(string json_string) {
+    size_t bodyStart = json_string.find("\r\n\r\n");
+    string body = (bodyStart != string::npos)
+        ? json_string.substr(bodyStart + 4)
+        : json_string;
+
+    size_t jsonStart = body.find('{');
+    size_t jsonEnd = body.rfind('}');
+
+    if (jsonStart != string::npos && jsonEnd != string::npos && jsonEnd >= jsonStart) {
+        string jsonPayload = body.substr(jsonStart, jsonEnd - jsonStart + 1);
+
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, jsonPayload);
+
+        if (error) {
+            timeChange = 0;
+            Serial.println("Error checking time change: ");
+            Serial.println(error.c_str());
+        } else {
+            timeChange = doc["ends_at"];
+        }
+    }
+
+    return timeChange;
+}
+
+
+AuthenticationResult handle_auth() {
     try {
         Serial.println("Card scanned. Authorising...");
 
@@ -132,17 +145,40 @@ bool handle_auth() {
         // parse json response, get specific data I need
         authResult = parse_json_access(http_response);
 
+        if (authResult.role == "cleaning") {
+            authResult.isCleaner = true;
+            authResult.timer = false;
+
+        } else if (authResult.role == "manager" || authResult.role == "admin") {
+            authResult.isCleaner = false;
+            authResult.timer = false;
+
+        } else if (authResult.role == "client") {
+            authResult.isCleaner = false;
+            authResult.timer = true;
+            
+        } else {
+            Serial.println("CARD NOT AUTHORISED.\nUnsupported role.");
+            Serial.println(authResult.role.c_str());
+            buzz_deny();
+
+            authResult.success = false;
+            return authResult;
+        }
+        
+
         if (authResult.access) {
             Serial.println("CARD AUTHORISED.");
-            return true;
+
+            authResult.success = true;
+            return authResult;
+            
         } else {
             Serial.println("CARD NOT AUTHORISED.");
-            for (int i=0; i<3; i++) {
-                tone(BUZZER_PIN, 1500, 100);
-                sleep_ms(150);
-            }
+            buzz_deny();
 
-            return false;
+            authResult.success = false;
+            return authResult;
         }
 
     } catch (const exception& e) {  // catch unforseen error
@@ -150,7 +186,8 @@ bool handle_auth() {
         Serial.print(e.what());
         Serial.println();
 
-        return false;
+        authResult.success = false;
+        return authResult;
     }
 }
 
@@ -160,7 +197,7 @@ bool handle_check_in(AuthenticationResult authResult) {
         Serial.println("Checking in...");
 
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/check-in/%d", authResult.userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/check-in/%d/%d", THIS_DESK_ID, authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
@@ -170,14 +207,11 @@ bool handle_check_in(AuthenticationResult authResult) {
 
         if (actResult.success) {
             Serial.println("CHECKED IN.");
-            tone(BUZZER_PIN, 1500, 500);
+            buzz_confirm();
         } else {
             Serial.println("CHECK IN FAILED. PLEASE TRY AGAIN.");
             Serial.println(actResult.responseError.c_str());
-            for (int i=0; i<3; i++) {
-                tone(BUZZER_PIN, 1500, 100);
-                sleep_ms(150);
-            }
+            buzz_deny();
             
             return false;
         }
@@ -199,7 +233,7 @@ bool handle_check_out(AuthenticationResult authResult) {
         Serial.println("Checking out...");
 
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/check-out/%d", authResult.userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/check-out/%d/%d", THIS_DESK_ID, authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
@@ -209,14 +243,11 @@ bool handle_check_out(AuthenticationResult authResult) {
 
         if (actResult.success) {
             Serial.println("CHECKED OUT.");
-            tone(BUZZER_PIN, 1500, 500);
+            buzz_confirm();
         } else {
             Serial.println("CHECK OUT FAILED. PLEASE TRY AGAIN.");
             Serial.println(actResult.responseError.c_str());
-            for (int i=0; i<3; i++) {
-                tone(BUZZER_PIN, 1500, 100);
-                sleep_ms(150);
-            }
+            buzz_deny();
 
             return false;
         }
@@ -239,7 +270,7 @@ void handle_height(AuthenticationResult authResult) {
 
         char path_buffer[64];
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", authResult.userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d/%d", THIS_DESK_ID, authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
@@ -262,6 +293,28 @@ void handle_height(AuthenticationResult authResult) {
 }
 
 
+time_t handle_time_change() {
+    try {
+        char path_buffer[64];
+        // Format the userID int into the request address
+        snprintf(path_buffer, sizeof(path_buffer), "/time-change/%d", authResult.userID);
+
+        // make request, receive response
+        string http_response = http_request(path_buffer);
+        
+        // parse json response, get specific data I need
+        timeChange = parse_json_time_change(http_response);
+
+    } catch (const exception& e) {  // catch unforseen error
+        Serial.print("\nAn error had occured during height change: ");
+        Serial.print(e.what());
+        Serial.println();
+    }
+
+    return timeChange;
+}
+
+
 void setup() {
     Serial.begin(115200);
     while (!Serial); // Wait for Serial Monitor to open
@@ -270,15 +323,19 @@ void setup() {
     SPI.begin();     // Initialize SPI bus (uses default SPI0 pins: SCK=18, MOSI=19, MISO=16)
     mfrc522.PCD_Init(); // Initialize MFRC522 card reader
 
+    
     pinMode(BUZZER_PIN, OUTPUT);
     pinMode(BUTTON_PIN, INPUT_PULLUP);
-
+    
     initialize_wifi();
+    NTP.begin("pool.ntp.org", "time.nist.gov");
+    setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); // Europe/Copenhagen POSIX rule
+    tzset();
 }
 
 
 void loop() {
-    bool idRead = get_id();
+    idRead = get_id();
 
     if (firstLoop) {
         Serial.println(F("\nPico W RFID Reader Initialized. Scan a card..."));
@@ -287,7 +344,9 @@ void loop() {
 
     if (idRead) {
         if (!sessionRunning) {
-            bool authSuccess = handle_auth();
+            authResult = handle_auth();
+            authSuccess = authResult.success;
+            timer = authResult.timer;
 
             if (authSuccess) {
                 if (handle_check_in(authResult)) {
@@ -295,6 +354,7 @@ void loop() {
                 } else {
                     firstLoop = true;
                 }
+
             } else {
                 firstLoop = true;
             }
@@ -311,24 +371,65 @@ void loop() {
         mfrc522.PICC_HaltA();
     }
 
-    int reading = digitalRead(BUTTON_PIN);
+    if (authResult.isCleaner == false) {  // cleaners do not need the button
+        int reading = digitalRead(BUTTON_PIN);
 
-    if (reading != lastReading) {
-        lastDebounceTime = millis();
-    }
+        if (reading != lastReading) {
+            lastDebounceTime = millis();
+        }
 
-    if ((millis() - lastDebounceTime) > DEBOUNCE_MS) {
-        if (reading != lastStableState) {
-            lastStableState = reading;
+        if ((millis() - lastDebounceTime) > DEBOUNCE_MS) {
+            if (reading != lastStableState) {
+                lastStableState = reading;
 
-            // Trigger once when button transitions to pressed (LOW)
-            if (lastStableState == LOW) {
-                if (sessionRunning) {
-                    handle_height(authResult);
+                // Trigger once when button transitions to pressed (LOW)
+                if (lastStableState == LOW) {
+                    if (sessionRunning) {
+                        handle_height(authResult);
+                    }
                 }
             }
         }
+
+        lastReading = reading;
     }
 
-    lastReading = reading;
+    if (sessionRunning) {
+        if (timer) {
+            unsigned long nowMs = millis();
+            if (nowMs - lastTimePollMs >= TIME_POLL_INTERVAL_MS) {
+                lastTimePollMs = nowMs;
+                timeChange = handle_time_change();
+
+                if (timeChange != 0 && timeChange != authResult.endsAt) {
+                    authResult.endsAt = timeChange;
+                    timeWarning = false;
+                }
+            }
+
+            time_t now = std::time(nullptr);
+            tm copenhagen_tm{};
+            localtime_r(&now, &copenhagen_tm);
+
+            long timeLeft = static_cast<long>(authResult.endsAt - now)-3600;
+
+            if (timeLeft <= 10) {
+                time_ran_out();
+                
+                Serial.println("Time is up. Checking out...");
+
+                if (handle_check_out(authResult)) {
+                    sessionRunning = false;
+                    firstLoop = true;
+                    timeWarning = false;
+                    timer = false;
+                }
+
+            } else if (!timeWarning && timeLeft <= 300) {
+                time_warning();
+
+                timeWarning = true;
+            }
+        }
+    }
 }
