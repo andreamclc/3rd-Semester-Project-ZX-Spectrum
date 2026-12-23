@@ -2,7 +2,7 @@ FROM php:8.3-fpm
 
 # sys tools composer needs +  library for zip support 
 RUN apt-get update && apt-get install -y git unzip libzip-dev \
-    && docker-php-ext-install pdo_mysql pdo_sqlite zip \
+    && docker-php-ext-install pdo_mysql zip \
     && rm -rf /var/lib/apt/lists/* 
 
 # copy the composer binary from its official image 
