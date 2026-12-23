@@ -143,32 +143,32 @@ AuthenticationResult handle_auth() {
         string http_response = http_request(path_buffer);
         
         // parse json response, get specific data I need
-        authResult = parse_json_access(http_response);
-
-        if (authResult.role == "cleaning") {
-            authResult.isCleaner = true;
-            authResult.timer = false;
-
-        } else if (authResult.role == "manager" || authResult.role == "admin") {
-            authResult.isCleaner = false;
-            authResult.timer = false;
-
-        } else if (authResult.role == "client") {
-            authResult.isCleaner = false;
-            authResult.timer = true;
-            
-        } else {
-            Serial.println("Unsupported role.");
-            Serial.println(authResult.role.c_str());
-
-            authResult.success = false;
-        }
-        
+        authResult = parse_json_access(http_response);        
 
         if (authResult.access) {
             Serial.println("CARD AUTHORISED.");
 
             authResult.success = true;
+
+            if (authResult.role == "cleaning") {
+                authResult.isCleaner = true;
+                authResult.timer = false;
+
+            } else if (authResult.role == "manager" || authResult.role == "admin") {
+                authResult.isCleaner = false;
+                authResult.timer = false;
+
+            } else if (authResult.role == "client") {
+                authResult.isCleaner = false;
+                authResult.timer = true;
+                
+            } else {
+                Serial.println("Unsupported role.");
+                Serial.println(authResult.role.c_str());
+
+                authResult.success = false;
+            }
+
             return authResult;
             
         } else {
