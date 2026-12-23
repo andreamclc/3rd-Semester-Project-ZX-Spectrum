@@ -27,24 +27,24 @@ class DatabaseSeeder extends Seeder
 
         // name => card uid 
         $members = [
-            'Andrea'  => '6B 41 20 51',
-            'Bianka'  => '2B 5D 30 51',
-            'Claudiu' => '9B 1F B1 4C',
-            'Gosia'   => '0B BE 8F 50',
-            'Martina' => '7B A7 A1 50',
-            'Vlad'    => 'EB 69 1E 51',
+            'Andrea'  => ['uid' => '6B 41 20 51', 'role' => 'admin'],
+            'Bianka'  => ['uid' => '2B 5D 30 51', 'role' => 'manager'],
+            'Claudiu' => ['uid' => '9B 1F B1 4C', 'role' => 'cleaning'],
+            'Gosia'   => ['uid' => '0B BE 8F 50', 'role' => 'manager'],
+            'Martina' => ['uid' => '7B A7 A1 50', 'role' => 'admin'],
+            'Vlad'    => ['uid' => 'EB 69 1E 51', 'role' => 'client'],
         ];
 
-        foreach ($members as $name => $uid) {
+        foreach ($members as $name => $member) {
             $user = User::updateOrCreate(['email' => Str::lower($name) . '@example.com'], [
                 'name' => $name,
                 'password' => 'password',
-                'role' => 'admin',
+                'role' => $member['role'],
                 'sitting_mm' => 720,
                 'standing_mm' => 1100,
             ]);
 
-            Card::updateOrCreate(['uid' => Card::normalizeUid($uid)], [
+            Card::updateOrCreate(['uid' => Card::normalizeUid($member['uid'])], [
                 'label' => "{$name}'s card",
                 'user_id' => $user->id,
                 'is_active' => true,
