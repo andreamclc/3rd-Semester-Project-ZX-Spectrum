@@ -39,3 +39,17 @@ php artisan key:generate
 php artisan serve
 ```
 then open http://127.0.0.1:8000 (localhost is slow on windows)
+
+## connect RFID reader to pico board
+
+- VCC -> 3V# (Pin 36)
+- GBD -> GND (Pin 38)
+- RST (Reset) -> GPIO 9 (Pin 12)
+- SDA (SS) -> GPIO 17 (Pin 22)
+- SCK -> GPIO 18 (Pin 24)
+- MOSI -> GPIO 19 (Pin 25)
+- MISO -> GPIO 16 (Pin 21)
+
+- Speaker (beeper) is already on the board. (GP20)
+- Button is already on the board (GP10)
+

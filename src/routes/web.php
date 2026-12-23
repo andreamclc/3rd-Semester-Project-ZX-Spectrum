@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AboutController;
 use App\Models\Booking;
 use App\Models\Desk;
+use App\Http\Controllers\AuthorisationController;
+use App\Http\Controllers\CheckInController;
+use App\Http\Controllers\CheckOutController;
+use App\Http\Controllers\ChangeHeightController;
+use App\Http\Controllers\TimeExtentionController;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -40,6 +45,7 @@ Route::get('/memberships', [MembershipController::class, 'index'])->name('member
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/faqs', [AboutController::class, 'faqs'])->name('faqs');
 
+
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'login')->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -66,3 +72,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/about/team-members', [AboutController::class, 'updateTeamMembers'])
         ->name('about.team-members.update');
 });
+
+Route::get('/verify-access/{rfid}', AuthorisationController::class);
+Route::get('/check-in/{ControllerAtDeskID}/{userID}', CheckInController::class);
+Route::get('/check-out/{ControllerAtDeskID}/{userID}', CheckOutController::class);
+Route::get('/change-height/{ControllerAtDeskID}/{userID}', ChangeHeightController::class);
+Route::get('/time-change/{ControllerAtDeskID}/{userID}', TimeExtentionController::class);
+
