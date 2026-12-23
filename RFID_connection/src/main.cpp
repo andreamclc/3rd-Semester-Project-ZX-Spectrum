@@ -268,7 +268,7 @@ void handle_height(AuthenticationResult authResult) {
 
         char path_buffer[64];
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d", THIS_DESK_ID);
+        snprintf(path_buffer, sizeof(path_buffer), "/change-height/%d/%d", THIS_DESK_ID, authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);

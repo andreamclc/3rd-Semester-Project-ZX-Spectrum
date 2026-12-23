@@ -42,7 +42,7 @@ class AuthorisationController extends Controller
             $now = now()->format('Y-m-d H:i:s');
 
             $activeSchedule = DB::select(
-                'SELECT status
+                'SELECT id, status
                 FROM bookings
                 WHERE starts_at <= :time_start
                 AND ends_at > :time_end
@@ -56,8 +56,8 @@ class AuthorisationController extends Controller
 
             // Return true if they are scheduled right now, false otherwise
             if (!empty($activeSchedule)) {
-                $activeSchedule = $activeSchedule[0]->status;
-                if (status == "active") {
+                $status = $activeSchedule[0]->status;
+                if ($status == "active") {
                     $isScheduled = true;
                 } else {
                     $isScheduled = false;

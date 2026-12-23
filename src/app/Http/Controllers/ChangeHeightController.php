@@ -9,7 +9,7 @@ use App\Models\Desk;
 
 class ChangeHeightController extends Controller
 {
-    public function __invoke($PicoAtDeskID)
+    public function __invoke($PicoAtDeskID, $userID)
     {   
         $userHeights = DB::select(
             'SELECT sitting_mm, standing_mm
