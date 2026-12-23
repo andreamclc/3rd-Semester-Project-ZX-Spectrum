@@ -144,6 +144,12 @@ class MyDeskController extends Controller
             ]);
         }
 
+        if ($desk->linak_id !== null && $deskClient->moveTo($desk, $height) === null) {
+            return back()->withErrors([
+                'preset' => 'The desk is not answering, try again later.',
+            ]);
+        }
+
         DB::transaction(function () use ($desk, $height, $session, $user): void {
             $desk->update(['target_height' => $height]);
             $session->heightChanges()->create([
@@ -154,10 +160,6 @@ class MyDeskController extends Controller
                 'reason' => 'preset',
             ]);
         });
-
-        if ($desk->linak_id !== null) {
-            $deskClient->moveTo($desk, $height);
-        }
 
         $label = $validated['preset'] === 'sitting' ? 'sitting' : 'standing';
 

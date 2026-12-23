@@ -205,7 +205,7 @@ class BookingController extends Controller
     ): ?string {
         //NO OVERNIGHT HOURS GO HOME
         if (!$startsAt->isSameDaY($endsAt)) {
-            return 'Overnight booking ar not allowed.';
+            return 'Overnight bookings are not allowed.';
         }
 
         //get opening hours for the date
@@ -222,7 +222,7 @@ class BookingController extends Controller
             $startsAt->lt($openingTime) ||
             $endsAt->gt($closingTime)
         ) {
-            return 'Booking must be between'
+            return 'Booking must be between '
                 . self::OPENING_TIME . ' and '
                 . self::CLOSING_TIME . '.';
         }
