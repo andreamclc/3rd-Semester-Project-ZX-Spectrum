@@ -39,7 +39,7 @@ services:
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
-      timeout: 5s
+      timeout: 10s
       retries: 10
     restart: unless-stopped
 
