@@ -369,7 +369,7 @@ void loop() {
         mfrc522.PICC_HaltA();
     }
 
-    if (authResult.isCleaner == false) {  // cleaners do not need the button
+    if (!authResult.isCleaner) {  // cleaners do not need the button
         int reading = digitalRead(BUTTON_PIN);
 
         if (reading != lastReading) {
