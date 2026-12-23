@@ -2,7 +2,7 @@
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "C:/Program Files (x86)/FMT")
+  set(CMAKE_INSTALL_PREFIX "C:/Program Files (x86)/RFID_connection")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -40,6 +40,6 @@ endif()
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/3rd-Semester-Project-ZX-Spectrum/RFID_connection/build/pico-sdk/src/rp2_common/pico_multicore/install_local_manifest.txt"
+  file(WRITE "C:/Users/HP/Documents/SDU/Classes/SemesterProject/GamingCafe/3rd-Semester-Project-ZX-Spectrum/RFID_connection/build/pico-sdk/src/rp2_common/pico_multicore/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
