@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 class TimeExtentionController extends Controller
 {
-    public function __invoke($userID)
+    public function __invoke($PicoAtDeskID, $userID)
     {
         $now = now()->format('Y-m-d H:i:s');
 
@@ -15,11 +15,14 @@ class TimeExtentionController extends Controller
             FROM bookings
             WHERE starts_at <= :time_start
             AND ends_at > :time_end
-            AND user_id = :user_id',
+            AND user_id = :user_id
+            AND desk_id = :PicoAtDeskID
+            AND status = "active"',
             [
                 'time_start' => $now,
                 'time_end'   => $now,
-                'user_id'    => $userID
+                'user_id'    => $userID,
+                'PicoAtDeskID' => $PicoAtDeskID
             ]
         );
 

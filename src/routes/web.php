@@ -38,5 +38,5 @@ Route::get('/verify-access/{rfid}', AuthorisationController::class);
 Route::get('/check-in/{ControllerAtDeskID}/{userID}', CheckInController::class);
 Route::get('/check-out/{ControllerAtDeskID}/{userID}', CheckOutController::class);
 Route::get('/change-height/{ControllerAtDeskID}', ChangeHeightController::class);
-Route::get('/time-change/{userID}', TimeExtentionController::class);
+Route::get('/time-change/{ControllerAtDeskID}/{userID}', TimeExtentionController::class);
 

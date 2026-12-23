@@ -34,7 +34,8 @@ class CheckOutController extends Controller
                 FROM bookings
                 WHERE starts_at <= :time_start
                 AND ends_at > :time_end
-                AND user_id = :user_id',
+                AND user_id = :user_id
+                AND status = "active"',
                 [
                     'time_start' => $now,
                     'time_end'   => $now,

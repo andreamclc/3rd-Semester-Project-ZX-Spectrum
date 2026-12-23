@@ -297,7 +297,7 @@ time_t handle_time_change() {
     try {
         char path_buffer[64];
         // Format the userID int into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/time-change/%d", authResult.userID);
+        snprintf(path_buffer, sizeof(path_buffer), "/time-change/%d/%d", THIS_DESK_ID, authResult.userID);
 
         // make request, receive response
         string http_response = http_request(path_buffer);
