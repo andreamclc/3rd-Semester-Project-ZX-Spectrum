@@ -43,6 +43,8 @@ string http_request(string request) {
 
 
 AuthenticationResult parse_json_access(string json_string) {
+    authResult.access = false;
+
     size_t bodyStart = json_string.find("\r\n\r\n");
     string body = (bodyStart != string::npos)
         ? json_string.substr(bodyStart + 4)
@@ -76,6 +78,9 @@ AuthenticationResult parse_json_access(string json_string) {
 
 
 ActionResult parse_json_check_in_out_and_height(string json_string) {
+    actResult.success = false;
+    actResult.responseError = "no answer";
+
     size_t bodyStart = json_string.find("\r\n\r\n");
     string body = (bodyStart != string::npos)
         ? json_string.substr(bodyStart + 4)
@@ -104,6 +109,8 @@ ActionResult parse_json_check_in_out_and_height(string json_string) {
 
 
 time_t parse_json_time_change(string json_string) {
+    timeChange = 0;
+
     size_t bodyStart = json_string.find("\r\n\r\n");
     string body = (bodyStart != string::npos)
         ? json_string.substr(bodyStart + 4)
