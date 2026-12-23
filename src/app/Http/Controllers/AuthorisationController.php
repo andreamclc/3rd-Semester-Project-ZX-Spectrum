@@ -2,19 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Card;
+use App\Models\CardScan;
 use Illuminate\Support\Facades\DB;
 
 class AuthorisationController extends Controller
 {
     public function __invoke($rfid)
     {
+        $rfid = Card::normalizeUid($rfid);
+
         // Find the user_id belonging to this RFID card
         $cardUser = DB::select(
-            'SELECT user_id
+            'SELECT id, user_id
             FROM cards 
-            WHERE uid = :rfid', 
+            WHERE uid = :rfid
+            AND is_active = 1', 
             ['rfid' => $rfid]
         );
+
+        // save the scan
+        CardScan::create([
+            'card_id' => $cardUser[0]->id ?? null,
+            'uid' => $rfid,
+            'was_recognized' => !empty($cardUser),
+            'scanned_at' => now(),
+        ]);
 
         if (empty($cardUser)) {
             return $this->return_failed();

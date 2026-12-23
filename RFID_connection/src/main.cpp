@@ -315,7 +315,7 @@ time_t handle_time_change() {
 
 void setup() {
     Serial.begin(115200);
-    while (!Serial); // Wait for Serial Monitor to open
+    while (!Serial && millis() < 3000); // works without a computer too
     delay(1000);
 
     SPI.begin();     // Initialize SPI bus (uses default SPI0 pins: SCK=18, MOSI=19, MISO=16)

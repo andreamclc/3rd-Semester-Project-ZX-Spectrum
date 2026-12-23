@@ -31,8 +31,8 @@ class ChangeHeightController extends Controller
         try {
             $deskClient = new DeskClient();
             $currHeight = $desk->current_height;
-            $sittingHeight = (int) $userHeights[0]->sitting_mm;
-            $standingHeight = (int) $userHeights[0]->standing_mm;
+            $sittingHeight = (int) ($userHeights[0]->sitting_mm ?? 720);
+            $standingHeight = (int) ($userHeights[0]->standing_mm ?? 1100);
 
             if (abs($currHeight - $sittingHeight) <= 2) {
                 $desk->target_height = (int) $standingHeight;

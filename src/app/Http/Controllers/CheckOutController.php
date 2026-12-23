@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use App\Services\DeskClient;
 use App\Models\Desk;
+use App\Models\PlaySession;
 
 class CheckOutController extends Controller
 {
@@ -77,6 +78,11 @@ class CheckOutController extends Controller
                 $desk->target_height = (int) $maxHeight;
                 
                 $deskClient->moveTo($desk, $maxHeight);  // move to top
+
+                // end the session
+                PlaySession::where('user_id', $userID)
+                    ->where('status', 'active')
+                    ->update(['status' => 'ended', 'ended_at' => now()]);
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }

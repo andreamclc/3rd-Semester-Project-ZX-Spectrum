@@ -36,8 +36,8 @@ constexpr unsigned long DEBOUNCE_MS = 50;
 constexpr unsigned long TIME_POLL_INTERVAL_MS = 30000;
 
 // wifi has to be set to 2.4Ghz and WPA-2 security
-#define WIFI_SSID "Zyxel_C0B1"
-#define WIFI_PASSWORD "XF8CH3JF"
+#define WIFI_SSID "your wifi"
+#define WIFI_PASSWORD "your password"
 
 // IP of host PC (not localhost / 127.0.0.1)
 // CMD command: ipconfig

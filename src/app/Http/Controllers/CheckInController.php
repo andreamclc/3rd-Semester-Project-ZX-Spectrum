@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use App\Services\DeskClient;
+use App\Models\CleanerDeskPreference;
 use App\Models\Desk;
+use App\Models\PlaySession;
 
 class CheckInController extends Controller
 {
@@ -23,7 +25,7 @@ class CheckInController extends Controller
             return response()->json(['success' => false, 'error' => 'sittingHeight is empty']);
         }
 
-        $sittingHeight = $sittingHeight[0]->sitting_mm;
+        $sittingHeight = $sittingHeight[0]->sitting_mm ?? 720;  // default height
         $sittingHeight = (int) $sittingHeight;
 
         $role = DB::select(
@@ -45,7 +47,7 @@ class CheckInController extends Controller
             $now = now()->format('Y-m-d H:i:s');
 
             $BookedDeskID = DB::select(
-                'SELECT desk_id 
+                'SELECT id, desk_id, ends_at
                 FROM bookings
                 WHERE starts_at <= :time_start
                 AND ends_at > :time_end
@@ -62,7 +64,8 @@ class CheckInController extends Controller
                 return response()->json(['success' => false, 'error' => 'BookedDeskID is empty']);
             }
 
-            $BookedDeskID = $BookedDeskID[0]->desk_id;
+            $booking = $BookedDeskID[0];
+            $BookedDeskID = $booking->desk_id;
 
             if ($PicoAtDeskID != $BookedDeskID) {
                 return response()->json(['success' => false, 'error' => 'Check in attempted at the wrong desk.']);
@@ -79,6 +82,17 @@ class CheckInController extends Controller
                 $desk->target_height = (int) $sittingHeight;
                 
                 $deskClient->moveTo($desk, $sittingHeight);
+
+                // save the session
+                PlaySession::firstOrCreate(
+                    ['booking_id' => $booking->id, 'status' => 'active'],
+                    [
+                        'user_id' => $userID,
+                        'desk_id' => $BookedDeskID,
+                        'started_at' => now(),
+                        'ends_at' => $booking->ends_at,
+                    ]
+                );
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
@@ -118,11 +132,16 @@ class CheckInController extends Controller
                     return response()->json(['success' => false, 'error' => 'Desk not found.']);
                 }
 
+                // cleaning height
+                $height = CleanerDeskPreference::where('user_id', $userID)
+                    ->where('desk_id', $thisDeskID)
+                    ->value('height_mm') ?? $sittingHeight;
+
                 try {
                     $deskClient = new DeskClient();
-                    $desk->target_height = $sittingHeight;
+                    $desk->target_height = $height;
                     
-                    $deskClient->moveTo($desk, $sittingHeight);
+                    $deskClient->moveTo($desk, $height);
                 } catch (\Throwable $e) {
                     return response()->json(['success' => false, 'error' => $e->getMessage()]);
                 }
