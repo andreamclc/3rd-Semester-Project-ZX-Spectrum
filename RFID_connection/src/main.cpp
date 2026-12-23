@@ -158,12 +158,10 @@ AuthenticationResult handle_auth() {
             authResult.timer = true;
             
         } else {
-            Serial.println("CARD NOT AUTHORISED.\nUnsupported role.");
+            Serial.println("Unsupported role.");
             Serial.println(authResult.role.c_str());
-            buzz_deny();
 
             authResult.success = false;
-            return authResult;
         }
         
 
