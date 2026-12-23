@@ -11,6 +11,8 @@ class CheckInController extends Controller
 {
     public function __invoke($PicoAtDeskID, $userID)
     {
+        $now = now()->format('Y-m-d H:i:s');
+        
         // by default desk sets to sitting height at check in
         $sittingHeight = DB::select(
             'SELECT sitting_mm
@@ -23,7 +25,13 @@ class CheckInController extends Controller
             return response()->json(['success' => false, 'error' => 'sittingHeight is empty']);
         }
 
+        
         $sittingHeight = $sittingHeight[0]->sitting_mm;
+
+        if ($sittingHeight == "NULL") {
+            return response()->json(['success' => false, 'error' => 'sittingHeight is NULL.']);
+        }
+
         $sittingHeight = (int) $sittingHeight;
 
         $role = DB::select(
@@ -39,13 +47,15 @@ class CheckInController extends Controller
 
         $role = $role[0]->role;
 
+        if ($role == "NULL") {
+            return response()->json(['success' => false, 'error' => 'role is NULL.']);
+        }
+
 
         if ($role == "client") {
             // Get the desk where the user is currently checked in
-            $now = now()->format('Y-m-d H:i:s');
-
             $BookedDeskID = DB::select(
-                'SELECT desk_id 
+                'SELECT id, desk_id, ends_at
                 FROM bookings
                 WHERE starts_at <= :time_start
                 AND ends_at > :time_end
@@ -61,8 +71,14 @@ class CheckInController extends Controller
             if (empty($BookedDeskID)) {
                 return response()->json(['success' => false, 'error' => 'BookedDeskID is empty']);
             }
-
+            
+            $BookingID = $BookedDeskID[0]->id;
             $BookedDeskID = $BookedDeskID[0]->desk_id;
+            $ends_at = $BookedDeskID[0]->ends_at;
+
+            if ($BookedDeskID == "NULL") {
+                return response()->json(['success' => false, 'error' => 'BookedDeskID is NULL.']);
+            }
 
             if ($PicoAtDeskID != $BookedDeskID) {
                 return response()->json(['success' => false, 'error' => 'Check in attempted at the wrong desk.']);
@@ -82,6 +98,17 @@ class CheckInController extends Controller
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
+
+            DB::insert(
+                'INSERT INTO play_sessions (user_id, booking_id, started_at, ends_at, status, created_at, updated_at)
+                VALUES (:userID, :BookingID, :now, :ends_at, "active", :now, :now)', 
+                [
+                    'userID' => $userID,
+                    'BookingID' => $BookingID,
+                    'now' => $now,
+                    'ends_at' => $ends_at
+                ]
+            );
             
         } elseif ($role == "admin" || $role == "manager") {
             $desk = Desk::find($PicoAtDeskID);
@@ -99,6 +126,15 @@ class CheckInController extends Controller
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
 
+            DB::insert(
+                'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
+                VALUES (:userID, :now, "active", :now, :now)', 
+                [
+                    'userID' => $userID,
+                    'now' => $now
+                ]
+            );
+
         } elseif ($role == "cleaning") {
             $DeskID = DB::select(
                 'SELECT id 
@@ -111,6 +147,10 @@ class CheckInController extends Controller
 
             foreach ($DeskID as $aDesk) {
                 $thisDeskID = $aDesk->id;
+
+                if ($thisDeskID == "NULL") {
+                    return response()->json(['success' => false, 'error' => 'thisDeskID is NULL.']);
+                }
 
                 $desk = Desk::find($thisDeskID);
 
@@ -127,6 +167,15 @@ class CheckInController extends Controller
                     return response()->json(['success' => false, 'error' => $e->getMessage()]);
                 }
             }
+
+            DB::insert(
+                'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
+                VALUES (:userID, :now, "active", :now, :now)', 
+                [
+                    'userID' => $userID,
+                    'now' => $now
+                ]
+            );
 
         }
 

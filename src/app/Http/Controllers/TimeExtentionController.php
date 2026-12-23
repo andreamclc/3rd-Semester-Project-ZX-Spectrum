@@ -32,6 +32,10 @@ class TimeExtentionController extends Controller
 
         $bookingID = $bookingID[0]->id;
 
+        if ($bookingID == "NULL") {
+            return response()->json(['ends_at' => 0]);
+        }
+
         $endsAt = DB::select(
             'SELECT UNIX_TIMESTAMP(ends_at) AS ends_at
             FROM bookings
@@ -46,6 +50,10 @@ class TimeExtentionController extends Controller
         }
 
         $endsAt = $endsAt[0]->ends_at;
+
+        if ($endsAt == "NULL") {
+            return response()->json(['ends_at' => 0]);
+        }
 
         return response()->json(['ends_at' => $endsAt]);
     }

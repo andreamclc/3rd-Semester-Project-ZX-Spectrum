@@ -34,16 +34,31 @@ class ChangeHeightController extends Controller
             $sittingHeight = (int) $userHeights[0]->sitting_mm;
             $standingHeight = (int) $userHeights[0]->standing_mm;
 
+            if ($currHeight == "NULL") {
+                return response()->json(['success' => false, 'error' => 'currHeight is NULL.']);
+            }
+
+            if ($sittingHeight == "NULL") {
+                return response()->json(['success' => false, 'error' => 'sittingHeight is NULL.']);
+            }
+
+            if ($standingHeight == "NULL") {
+                return response()->json(['success' => false, 'error' => 'standingHeight is NULL.']);
+            }
+
             if (abs($currHeight - $sittingHeight) <= 2) {
                 $desk->target_height = (int) $standingHeight;
                 $deskClient->moveTo($desk, $standingHeight);
+
             } elseif (abs($currHeight - $standingHeight) <= 2) {
                 $desk->target_height = (int) $sittingHeight;
                 $deskClient->moveTo($desk, $sittingHeight);
+
             } else {
                 $desk->target_height = (int) $sittingHeight;
                 $deskClient->moveTo($desk, $sittingHeight);  // if desk is in an unexpected position, default to sitting height
             }
+
         } catch (\Throwable $e) {
             return response()->json(['success' => false, 'error' => $e->getMessage()]);
         }

@@ -34,7 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-Route::get('/verify-access/{rfid}', AuthorisationController::class);
+Route::get('/verify-access/{ControllerAtDeskID}/{rfid}', AuthorisationController::class);
 Route::get('/check-in/{ControllerAtDeskID}/{userID}', CheckInController::class);
 Route::get('/check-out/{ControllerAtDeskID}/{userID}', CheckOutController::class);
 Route::get('/change-height/{ControllerAtDeskID}/{userID}', ChangeHeightController::class);

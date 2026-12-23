@@ -11,6 +11,8 @@ class CheckOutController extends Controller
 {
     public function __invoke($PicoAtDeskID, $userID)
     {
+        $now = now()->format('Y-m-d H:i:s');
+
         $role = DB::select(
             'SELECT role
             FROM users 
@@ -24,11 +26,13 @@ class CheckOutController extends Controller
 
         $role = $role[0]->role;
 
+        if ($role == "NULL") {
+            return response()->json(['success' => false, 'error' => 'role is null']);
+        }
+
 
         if ($role == "client") {
             // Get the desk where the user is currently checked in
-            $now = now()->format('Y-m-d H:i:s');
-
             $BookedDeskID = DB::select(
                 'SELECT desk_id 
                 FROM bookings
@@ -49,6 +53,10 @@ class CheckOutController extends Controller
 
             $BookedDeskID = $BookedDeskID[0]->desk_id;
 
+            if ($BookedDeskID == "NULL") {
+                return response()->json(['success' => false, 'error' => 'BookedDeskID is null']);
+            }
+
             if ($PicoAtDeskID != $BookedDeskID) {
                 return response()->json(['success' => false, 'error' => 'Check in attempted at the wrong desk.']);
             }
@@ -65,6 +73,10 @@ class CheckOutController extends Controller
             }
 
             $maxHeight = $maxHeight[0]->max_height;
+
+            if ($maxHeight == "NULL") {
+                return response()->json(['success' => false, 'error' => 'maxHeight is null']);
+            }
 
             $desk = Desk::find($BookedDeskID);
 
@@ -95,6 +107,10 @@ class CheckOutController extends Controller
 
             $maxHeight = $maxHeight[0]->max_height;
 
+            if ($maxHeight == "NULL") {
+                return response()->json(['success' => false, 'error' => 'maxHeight is null']);
+            }
+
             $desk = Desk::find($PicoAtDeskID);
 
             if (!$desk) {
@@ -122,7 +138,16 @@ class CheckOutController extends Controller
 
             foreach ($deskID as $thisDesk) {
                 $thisDeskID = $thisDesk->id;
+
+                if ($thisDeskID == "NULL") {
+                    return response()->json(['success' => false, 'error' => 'thisDeskID is null']);
+                }
+
                 $maxHeight = (int) $thisDesk->max_height;
+
+                if ($maxHeight == "NULL") {
+                    return response()->json(['success' => false, 'error' => 'maxHeight is null']);
+                }
 
                 $desk = Desk::find($thisDeskID);
 
@@ -141,6 +166,19 @@ class CheckOutController extends Controller
             }
 
         }
+
+        DB::update(
+            'UPDATE play_sessions
+            SET ended_at = :now, status = "ended", updated_at = :now
+            WHERE user_id = :userID
+            AND desk_id = :PicoAtDeskID
+            AND status = "active"',
+            [
+                'now' => $now
+                'userID' => $userID,
+                'PicoAtDeskID' => $PicoAtDeskID
+            ]
+        );
 
         return response()->json(['success' => true, 'error' => '']);
     }

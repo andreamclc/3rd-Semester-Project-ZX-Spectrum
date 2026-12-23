@@ -136,7 +136,7 @@ AuthenticationResult handle_auth() {
         Serial.println("Card scanned. Authorising...");
 
         // Format the 4-byte readcard array into the request address
-        snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%02X%02X%02X%02X", 
+        snprintf(path_buffer, sizeof(path_buffer), "/verify-access/%d/%02X%02X%02X%02X", THIS_DESK_ID,
                     readcard[0], readcard[1], readcard[2], readcard[3]);
 
         // make request, receive response

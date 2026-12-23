@@ -6,19 +6,53 @@ use Illuminate\Support\Facades\DB;
 
 class AuthorisationController extends Controller
 {
-    public function __invoke($rfid)
-    {
+    public function __invoke($PicoAtDeskID, $rfid)
+    {      
         // Find the user_id belonging to this RFID card
         $cardUser = DB::select(
-            'SELECT user_id
+            'SELECT id, user_id
             FROM cards 
             WHERE uid = :rfid', 
             ['rfid' => $rfid]
         );
 
         if (empty($cardUser)) {
+            DB::insert(
+                'INSERT INTO card_scans (desk_id, uid, was_recognized)
+                VALUES (:PicoAtDeskID, :rfid, false)', 
+                [
+                    'PicoAtDeskID' => $PicoAtDeskID.
+                    'rfid' => $rfid
+                ]
+            );
+
             return $this->return_failed();
         }
+
+        $cardID = $cardUser[0]->id;
+
+        if ($cardID == "NULL") {
+            DB::insert(
+                'INSERT INTO card_scans (desk_id, uid, was_recognized)
+                VALUES (:PicoAtDeskID, :rfid, false)', 
+                [
+                    'PicoAtDeskID' => $PicoAtDeskID,
+                    'rfid' => $rfid
+                ]
+            );
+
+            return $this->return_failed();
+        }
+
+        DB::insert(
+            'INSERT INTO card_scans (card_id, desk_id, uid, was_recognized)
+            VALUES (:cardID, :PicoAtDeskID, :rfid, true)', 
+                [
+                    'cardID' => $cardID,
+                    'PicoAtDeskID' => $PicoAtDeskID,
+                    'rfid' => $rfid
+                ]
+            );
 
         $userID = $cardUser[0]->user_id;
 
@@ -54,7 +88,6 @@ class AuthorisationController extends Controller
                 ]
             );
 
-            // Return true if they are scheduled right now, false otherwise
             if (!empty($activeSchedule)) {
                 $status = $activeSchedule[0]->status;
                 if ($status == "active") {
