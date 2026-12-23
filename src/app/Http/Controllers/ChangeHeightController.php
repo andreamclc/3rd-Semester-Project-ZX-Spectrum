@@ -11,6 +11,8 @@ class ChangeHeightController extends Controller
 {
     public function __invoke($PicoAtDeskID, $userID)
     {   
+        $now = now()->format('Y-m-d H:i:s');
+
         $userHeights = DB::select(
             'SELECT sitting_mm, standing_mm
             FROM users
@@ -26,6 +28,28 @@ class ChangeHeightController extends Controller
 
         if (!$desk) {
             return response()->json(['success' => false, 'error' => 'Desk not found.']);
+        }
+
+        $playSessionID = DB::select(
+            'SELECT id
+            FROM play_sessions
+            WHERE id = :user_id
+            AND desk_id = :desk_id
+            AND status = "active"',
+            [
+                'user_id' => $userID,
+                'desk_id' => $PicoAtDeskID
+            ]
+        );
+
+        if (empty($playSessionID)) {
+            return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
+        }
+
+        $playSessionID = $playSessionID->id;
+
+        if ($playSessionID == "NULL") {
+            return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
         }
 
         try {
@@ -50,13 +74,53 @@ class ChangeHeightController extends Controller
                 $desk->target_height = (int) $standingHeight;
                 $deskClient->moveTo($desk, $standingHeight);
 
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :standingHeight, "manual" :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'standingHeight' => $standingHeight,
+                        'now' => $now
+                    ]
+                );
+
             } elseif (abs($currHeight - $standingHeight) <= 2) {
                 $desk->target_height = (int) $sittingHeight;
                 $deskClient->moveTo($desk, $sittingHeight);
 
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "manual" :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'sittingHeight' => $sittingHeight,
+                        'now' => $now
+                    ]
+                );
+
             } else {
                 $desk->target_height = (int) $sittingHeight;
                 $deskClient->moveTo($desk, $sittingHeight);  // if desk is in an unexpected position, default to sitting height
+            
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "manual" :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'sittingHeight' => $sittingHeight,
+                        'now' => $now
+                    ]
+                );
+            
             }
 
         } catch (\Throwable $e) {

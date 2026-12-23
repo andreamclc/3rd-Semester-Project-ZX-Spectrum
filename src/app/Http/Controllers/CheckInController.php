@@ -12,7 +12,29 @@ class CheckInController extends Controller
     public function __invoke($PicoAtDeskID, $userID)
     {
         $now = now()->format('Y-m-d H:i:s');
-        
+
+        $playSessionID = DB::select(
+            'SELECT id
+            FROM play_sessions
+            WHERE id = :user_id
+            AND desk_id = :desk_id
+            AND status = "active"',
+            [
+                'user_id' => $userID,
+                'desk_id' => $PicoAtDeskID
+            ]
+        );
+
+        if (empty($playSessionID)) {
+            return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
+        }
+
+        $playSessionID = $playSessionID->id;
+
+        if ($playSessionID == "NULL") {
+            return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
+        }
+
         // by default desk sets to sitting height at check in
         $sittingHeight = DB::select(
             'SELECT sitting_mm
@@ -92,6 +114,7 @@ class CheckInController extends Controller
 
             try {
                 $deskClient = new DeskClient();
+                $currHeight = $desk->current_height;
                 $desk->target_height = (int) $sittingHeight;
                 
                 $deskClient->moveTo($desk, $sittingHeight);
@@ -119,12 +142,26 @@ class CheckInController extends Controller
 
             try {
                 $deskClient = new DeskClient();
+                $currHeight = $desk->current_height;
                 $desk->target_height = (int) $sittingHeight;
                 
                 $deskClient->moveTo($desk, $sittingHeight);
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
+
+            DB::insert(
+                'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset" :now)', 
+                [
+                    'PicoAtDeskID'=> $PicoAtDeskID,
+                    'userID' => $userID,
+                    'playSessionID' => $playSessionID,
+                    'currHeight' => $currHeight,
+                    'sittingHeight' => $sittingHeight,
+                    'now' => $now
+                ]
+            );
 
             DB::insert(
                 'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
@@ -160,12 +197,26 @@ class CheckInController extends Controller
 
                 try {
                     $deskClient = new DeskClient();
+                    $currHeight = $desk->current_height;
                     $desk->target_height = $sittingHeight;
                     
                     $deskClient->moveTo($desk, $sittingHeight);
                 } catch (\Throwable $e) {
                     return response()->json(['success' => false, 'error' => $e->getMessage()]);
                 }
+
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset" :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'sittingHeight' => $sittingHeight,
+                        'now' => $now
+                    ]
+                );
             }
 
             DB::insert(

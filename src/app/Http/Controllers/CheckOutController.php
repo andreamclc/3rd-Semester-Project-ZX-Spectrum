@@ -86,12 +86,26 @@ class CheckOutController extends Controller
 
             try {
                 $deskClient = new DeskClient();
+                $currHeight = $desk->current_height;
                 $desk->target_height = (int) $maxHeight;
                 
                 $deskClient->moveTo($desk, $maxHeight);  // move to top
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
+
+            DB::insert(
+                'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "preset" :now)', 
+                [
+                    'PicoAtDeskID'=> $PicoAtDeskID,
+                    'userID' => $userID,
+                    'playSessionID' => $playSessionID,
+                    'currHeight' => $currHeight,
+                    'maxHeight' => $maxHeight,
+                    'now' => $now
+                ]
+            );
 
         } elseif ($role == "admin" || $role == "manager") {
             $maxHeight = DB::select(
@@ -119,12 +133,26 @@ class CheckOutController extends Controller
 
             try {
                 $deskClient = new DeskClient();
+                $currHeight = $desk->current_height;
                 $desk->target_height = (int) $maxHeight;
                 
                 $deskClient->moveTo($desk, $maxHeight);
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
+
+            DB::insert(
+                'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "preset" :now)', 
+                [
+                    'PicoAtDeskID'=> $PicoAtDeskID,
+                    'userID' => $userID,
+                    'playSessionID' => $playSessionID,
+                    'currHeight' => $currHeight,
+                    'maxHeight' => $maxHeight,
+                    'now' => $now
+                ]
+            );
 
         } elseif ($role == "cleaning") {
             $deskID = DB::select(
@@ -157,12 +185,26 @@ class CheckOutController extends Controller
 
                 try {
                     $deskClient = new DeskClient();
+                    $currHeight = $desk->current_height;
                     $desk->target_height = $maxHeight;
                     
                     $deskClient->moveTo($desk, $maxHeight);
                 } catch (\Throwable $e) {
                     return response()->json(['success' => false, 'error' => $e->getMessage()]);
                 }
+
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "preset" :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'maxHeight' => $maxHeight,
+                        'now' => $now
+                    ]
+                );
             }
 
         }
