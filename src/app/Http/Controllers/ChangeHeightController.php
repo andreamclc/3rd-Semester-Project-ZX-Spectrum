@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use App\Services\DeskClient;
 use App\Models\Desk;
 
@@ -33,7 +32,7 @@ class ChangeHeightController extends Controller
         $playSessionID = DB::select(
             'SELECT id
             FROM play_sessions
-            WHERE id = :user_id
+            WHERE user_id = :user_id
             AND desk_id = :desk_id
             AND status = "active"',
             [
@@ -46,29 +45,33 @@ class ChangeHeightController extends Controller
             return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
         }
 
-        $playSessionID = $playSessionID->id;
+        $playSessionID = $playSessionID[0]->id;
 
-        if ($playSessionID == "NULL") {
+        if (is_null($playSessionID)) {
             return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
         }
 
         try {
             $deskClient = new DeskClient();
             $currHeight = $desk->current_height;
-            $sittingHeight = (int) $userHeights[0]->sitting_mm;
-            $standingHeight = (int) $userHeights[0]->standing_mm;
+            $sittingHeight = $userHeights[0]->sitting_mm;
+            $standingHeight = $userHeights[0]->standing_mm;
 
-            if ($currHeight == "NULL") {
+            if (is_null($currHeight)) {
                 return response()->json(['success' => false, 'error' => 'currHeight is NULL.']);
             }
 
-            if ($sittingHeight == "NULL") {
+            if (is_null($sittingHeight)) {
                 return response()->json(['success' => false, 'error' => 'sittingHeight is NULL.']);
             }
 
-            if ($standingHeight == "NULL") {
+            if (is_null($standingHeight)) {
                 return response()->json(['success' => false, 'error' => 'standingHeight is NULL.']);
             }
+
+            $currHeight = (int) $currHeight;
+            $sittingHeight = (int) $sittingHeight;
+            $standingHeight = (int) $standingHeight;
 
             if (abs($currHeight - $sittingHeight) <= 2) {
                 $desk->target_height = (int) $standingHeight;
@@ -76,7 +79,7 @@ class ChangeHeightController extends Controller
 
                 DB::insert(
                     'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :standingHeight, "manual" :now)', 
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :standingHeight, "manual", :now)', 
                     [
                         'PicoAtDeskID'=> $PicoAtDeskID,
                         'userID' => $userID,
@@ -93,7 +96,7 @@ class ChangeHeightController extends Controller
 
                 DB::insert(
                     'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "manual" :now)', 
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "manual", :now)', 
                     [
                         'PicoAtDeskID'=> $PicoAtDeskID,
                         'userID' => $userID,
@@ -110,7 +113,7 @@ class ChangeHeightController extends Controller
             
                 DB::insert(
                     'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "manual" :now)', 
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "manual", :now)', 
                     [
                         'PicoAtDeskID'=> $PicoAtDeskID,
                         'userID' => $userID,

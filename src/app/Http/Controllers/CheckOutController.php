@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use App\Services\DeskClient;
 use App\Models\Desk;
 
@@ -12,6 +11,28 @@ class CheckOutController extends Controller
     public function __invoke($PicoAtDeskID, $userID)
     {
         $now = now()->format('Y-m-d H:i:s');
+
+        $playSessionID = DB::select(
+            'SELECT id
+            FROM play_sessions
+            WHERE user_id = :user_id
+            AND desk_id = :desk_id
+            AND status = "active"',
+            [
+                'user_id' => $userID,
+                'desk_id' => $PicoAtDeskID
+            ]
+        );
+
+        if (empty($playSessionID)) {
+            return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
+        }
+
+        $playSessionID = $playSessionID[0]->id;
+
+        if (is_null($playSessionID)) {
+            return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
+        }
 
         $role = DB::select(
             'SELECT role
@@ -26,7 +47,7 @@ class CheckOutController extends Controller
 
         $role = $role[0]->role;
 
-        if ($role == "NULL") {
+        if (is_null($role)) {
             return response()->json(['success' => false, 'error' => 'role is null']);
         }
 
@@ -53,12 +74,12 @@ class CheckOutController extends Controller
 
             $BookedDeskID = $BookedDeskID[0]->desk_id;
 
-            if ($BookedDeskID == "NULL") {
+            if (is_null($BookedDeskID)) {
                 return response()->json(['success' => false, 'error' => 'BookedDeskID is null']);
             }
 
             if ($PicoAtDeskID != $BookedDeskID) {
-                return response()->json(['success' => false, 'error' => 'Check in attempted at the wrong desk.']);
+                return response()->json(['success' => false, 'error' => 'Check out attempted at the wrong desk.']);
             }
 
             $maxHeight = DB::select(
@@ -74,9 +95,11 @@ class CheckOutController extends Controller
 
             $maxHeight = $maxHeight[0]->max_height;
 
-            if ($maxHeight == "NULL") {
+            if (is_null($maxHeight)) {
                 return response()->json(['success' => false, 'error' => 'maxHeight is null']);
             }
+
+            $maxHeight = (int) $maxHeight;
 
             $desk = Desk::find($BookedDeskID);
 
@@ -90,22 +113,23 @@ class CheckOutController extends Controller
                 $desk->target_height = (int) $maxHeight;
                 
                 $deskClient->moveTo($desk, $maxHeight);  // move to top
+
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "time_expired", :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'maxHeight' => $maxHeight,
+                        'now' => $now
+                    ]
+                );
+
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
-
-            DB::insert(
-                'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "preset" :now)', 
-                [
-                    'PicoAtDeskID'=> $PicoAtDeskID,
-                    'userID' => $userID,
-                    'playSessionID' => $playSessionID,
-                    'currHeight' => $currHeight,
-                    'maxHeight' => $maxHeight,
-                    'now' => $now
-                ]
-            );
 
         } elseif ($role == "admin" || $role == "manager") {
             $maxHeight = DB::select(
@@ -121,9 +145,11 @@ class CheckOutController extends Controller
 
             $maxHeight = $maxHeight[0]->max_height;
 
-            if ($maxHeight == "NULL") {
+            if (is_null($maxHeight)) {
                 return response()->json(['success' => false, 'error' => 'maxHeight is null']);
             }
+
+            $maxHeight = (int) $maxHeight;
 
             $desk = Desk::find($PicoAtDeskID);
 
@@ -137,22 +163,23 @@ class CheckOutController extends Controller
                 $desk->target_height = (int) $maxHeight;
                 
                 $deskClient->moveTo($desk, $maxHeight);
+
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "time_expired", :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'maxHeight' => $maxHeight,
+                        'now' => $now
+                    ]
+                );
+
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
-
-            DB::insert(
-                'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "preset" :now)', 
-                [
-                    'PicoAtDeskID'=> $PicoAtDeskID,
-                    'userID' => $userID,
-                    'playSessionID' => $playSessionID,
-                    'currHeight' => $currHeight,
-                    'maxHeight' => $maxHeight,
-                    'now' => $now
-                ]
-            );
 
         } elseif ($role == "cleaning") {
             $deskID = DB::select(
@@ -167,15 +194,17 @@ class CheckOutController extends Controller
             foreach ($deskID as $thisDesk) {
                 $thisDeskID = $thisDesk->id;
 
-                if ($thisDeskID == "NULL") {
+                if (is_null($thisDeskID)) {
                     return response()->json(['success' => false, 'error' => 'thisDeskID is null']);
                 }
 
-                $maxHeight = (int) $thisDesk->max_height;
+                $maxHeight = $thisDesk->max_height;
 
-                if ($maxHeight == "NULL") {
+                if (is_null($maxHeight)) {
                     return response()->json(['success' => false, 'error' => 'maxHeight is null']);
                 }
+
+                $maxHeight = (int) $maxHeight;
 
                 $desk = Desk::find($thisDeskID);
 
@@ -189,34 +218,36 @@ class CheckOutController extends Controller
                     $desk->target_height = $maxHeight;
                     
                     $deskClient->moveTo($desk, $maxHeight);
+
+                    DB::insert(
+                        'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                        VALUES (:thisDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "time_expired", :now)', 
+                        [
+                            'thisDeskID'=> $thisDeskID,
+                            'userID' => $userID,
+                            'playSessionID' => $playSessionID,
+                            'currHeight' => $currHeight,
+                            'maxHeight' => $maxHeight,
+                            'now' => $now
+                        ]
+                    );
+
                 } catch (\Throwable $e) {
                     return response()->json(['success' => false, 'error' => $e->getMessage()]);
                 }
-
-                DB::insert(
-                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :maxHeight, "preset" :now)', 
-                    [
-                        'PicoAtDeskID'=> $PicoAtDeskID,
-                        'userID' => $userID,
-                        'playSessionID' => $playSessionID,
-                        'currHeight' => $currHeight,
-                        'maxHeight' => $maxHeight,
-                        'now' => $now
-                    ]
-                );
             }
 
         }
 
         DB::update(
             'UPDATE play_sessions
-            SET ended_at = :now, status = "ended", updated_at = :now
+            SET ended_at = :ended_at, status = "ended", updated_at = :updated_at
             WHERE user_id = :userID
             AND desk_id = :PicoAtDeskID
             AND status = "active"',
             [
-                'now' => $now
+                'ended_at' => $now,
+                'updated_at' => $now,
                 'userID' => $userID,
                 'PicoAtDeskID' => $PicoAtDeskID
             ]

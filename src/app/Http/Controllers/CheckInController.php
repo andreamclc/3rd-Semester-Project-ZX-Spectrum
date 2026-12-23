@@ -13,28 +13,6 @@ class CheckInController extends Controller
     {
         $now = now()->format('Y-m-d H:i:s');
 
-        $playSessionID = DB::select(
-            'SELECT id
-            FROM play_sessions
-            WHERE id = :user_id
-            AND desk_id = :desk_id
-            AND status = "active"',
-            [
-                'user_id' => $userID,
-                'desk_id' => $PicoAtDeskID
-            ]
-        );
-
-        if (empty($playSessionID)) {
-            return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
-        }
-
-        $playSessionID = $playSessionID->id;
-
-        if ($playSessionID == "NULL") {
-            return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
-        }
-
         // by default desk sets to sitting height at check in
         $sittingHeight = DB::select(
             'SELECT sitting_mm
@@ -50,7 +28,7 @@ class CheckInController extends Controller
         
         $sittingHeight = $sittingHeight[0]->sitting_mm;
 
-        if ($sittingHeight == "NULL") {
+        if (is_null($sittingHeight)) {
             return response()->json(['success' => false, 'error' => 'sittingHeight is NULL.']);
         }
 
@@ -69,7 +47,7 @@ class CheckInController extends Controller
 
         $role = $role[0]->role;
 
-        if ($role == "NULL") {
+        if (is_null($role)) {
             return response()->json(['success' => false, 'error' => 'role is NULL.']);
         }
 
@@ -95,10 +73,10 @@ class CheckInController extends Controller
             }
             
             $BookingID = $BookedDeskID[0]->id;
-            $BookedDeskID = $BookedDeskID[0]->desk_id;
             $ends_at = $BookedDeskID[0]->ends_at;
+            $BookedDeskID = $BookedDeskID[0]->desk_id;
 
-            if ($BookedDeskID == "NULL") {
+            if (is_null($BookedDeskID)) {
                 return response()->json(['success' => false, 'error' => 'BookedDeskID is NULL.']);
             }
 
@@ -108,6 +86,7 @@ class CheckInController extends Controller
 
             $desk = Desk::find($BookedDeskID);
 
+            
             if (!$desk) {
                 return response()->json(['success' => false, 'error' => 'Desk not found.']);
             }
@@ -118,20 +97,46 @@ class CheckInController extends Controller
                 $desk->target_height = (int) $sittingHeight;
                 
                 $deskClient->moveTo($desk, $sittingHeight);
+
+                DB::insert(
+                    'INSERT INTO play_sessions (user_id, booking_id, started_at, ends_at, status, created_at, updated_at)
+                    VALUES (:userID, :BookingID, :started_at, :ends_at, "active", :created_at, :updated_at)', 
+                    [
+                        'userID' => $userID,
+                        'BookingID' => $BookingID,
+                        'started_at' => $now,
+                        'ends_at' => $ends_at,
+                        'created_at' => $now,
+                        'updated_at' => $now
+                    ]
+                );
+
+                if (empty($playSessionID)) {
+                    return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
+                }
+
+                $playSessionID = $playSessionID[0]->id;
+
+                if (is_null($playSessionID)) {
+                    return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
+                }
+
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:BookedDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset", :now)', 
+                    [
+                        'BookedDeskID'=> $BookedDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'sittingHeight' => $sittingHeight,
+                        'now' => $now
+                    ]
+                );
+
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
-
-            DB::insert(
-                'INSERT INTO play_sessions (user_id, booking_id, started_at, ends_at, status, created_at, updated_at)
-                VALUES (:userID, :BookingID, :now, :ends_at, "active", :now, :now)', 
-                [
-                    'userID' => $userID,
-                    'BookingID' => $BookingID,
-                    'now' => $now,
-                    'ends_at' => $ends_at
-                ]
-            );
             
         } elseif ($role == "admin" || $role == "manager") {
             $desk = Desk::find($PicoAtDeskID);
@@ -146,31 +151,44 @@ class CheckInController extends Controller
                 $desk->target_height = (int) $sittingHeight;
                 
                 $deskClient->moveTo($desk, $sittingHeight);
+
+                DB::insert(
+                    'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
+                    VALUES (:userID, :started_at, "active", :created_at, :updated_at)', 
+                    [
+                        'userID' => $userID,
+                        'started_at' => $now,
+                        'created_at' => $now,
+                        'updated_at' => $now
+                    ]
+                );
+
+                if (empty($playSessionID)) {
+                    return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
+                }
+
+                $playSessionID = $playSessionID[0]->id;
+
+                if (is_null($playSessionID)) {
+                    return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
+                }
+
+                DB::insert(
+                    'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
+                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset", :now)', 
+                    [
+                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'userID' => $userID,
+                        'playSessionID' => $playSessionID,
+                        'currHeight' => $currHeight,
+                        'sittingHeight' => $sittingHeight,
+                        'now' => $now
+                    ]
+            );
+
             } catch (\Throwable $e) {
                 return response()->json(['success' => false, 'error' => $e->getMessage()]);
             }
-
-            DB::insert(
-                'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset" :now)', 
-                [
-                    'PicoAtDeskID'=> $PicoAtDeskID,
-                    'userID' => $userID,
-                    'playSessionID' => $playSessionID,
-                    'currHeight' => $currHeight,
-                    'sittingHeight' => $sittingHeight,
-                    'now' => $now
-                ]
-            );
-
-            DB::insert(
-                'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
-                VALUES (:userID, :now, "active", :now, :now)', 
-                [
-                    'userID' => $userID,
-                    'now' => $now
-                ]
-            );
 
         } elseif ($role == "cleaning") {
             $DeskID = DB::select(
@@ -182,10 +200,31 @@ class CheckInController extends Controller
                 return response()->json(['success' => false, 'error' => 'DeskID is empty']);
             }
 
+            DB::insert(
+                'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
+                VALUES (:userID, :started_at, "active", :created_at, :updated_at)', 
+                [
+                    'userID' => $userID,
+                    'started_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now
+                ]
+            );
+
+            if (empty($playSessionID)) {
+                return response()->json(['success' => false, 'error' => 'playSessionID is empty']);
+            }
+
+            $playSessionID = $playSessionID[0]->id;
+
+            if (is_null($playSessionID)) {
+                return response()->json(['success' => false, 'error' => 'playSessionID is NULL.']);
+            }
+
             foreach ($DeskID as $aDesk) {
                 $thisDeskID = $aDesk->id;
 
-                if ($thisDeskID == "NULL") {
+                if (is_null($thisDeskID)) {
                     return response()->json(['success' => false, 'error' => 'thisDeskID is NULL.']);
                 }
 
@@ -207,9 +246,9 @@ class CheckInController extends Controller
 
                 DB::insert(
                     'INSERT INTO height_changes (desk_id, user_id, play_session_id, from_mm, to_mm, reason, created_at)
-                    VALUES (:PicoAtDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset" :now)', 
+                    VALUES (:thisDeskID, :userID, :playSessionID, :currHeight, :sittingHeight, "preset", :now)', 
                     [
-                        'PicoAtDeskID'=> $PicoAtDeskID,
+                        'thisDeskID'=> $thisDeskID,
                         'userID' => $userID,
                         'playSessionID' => $playSessionID,
                         'currHeight' => $currHeight,
@@ -218,15 +257,6 @@ class CheckInController extends Controller
                     ]
                 );
             }
-
-            DB::insert(
-                'INSERT INTO play_sessions (user_id, started_at, status, created_at, updated_at)
-                VALUES (:userID, :now, "active", :now, :now)', 
-                [
-                    'userID' => $userID,
-                    'now' => $now
-                ]
-            );
 
         }
 

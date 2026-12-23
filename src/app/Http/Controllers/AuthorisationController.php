@@ -21,7 +21,7 @@ class AuthorisationController extends Controller
                 'INSERT INTO card_scans (desk_id, uid, was_recognized)
                 VALUES (:PicoAtDeskID, :rfid, false)', 
                 [
-                    'PicoAtDeskID' => $PicoAtDeskID.
+                    'PicoAtDeskID' => $PicoAtDeskID,
                     'rfid' => $rfid
                 ]
             );
@@ -31,7 +31,7 @@ class AuthorisationController extends Controller
 
         $cardID = $cardUser[0]->id;
 
-        if ($cardID == "NULL") {
+        if (is_null($cardID)) {
             DB::insert(
                 'INSERT INTO card_scans (desk_id, uid, was_recognized)
                 VALUES (:PicoAtDeskID, :rfid, false)', 
@@ -55,6 +55,10 @@ class AuthorisationController extends Controller
             );
 
         $userID = $cardUser[0]->user_id;
+
+        if (is_null($userID)) {
+            return $this->return_failed();
+        }
 
         $cardUserRole = DB::select(
             'SELECT role
@@ -80,7 +84,8 @@ class AuthorisationController extends Controller
                 FROM bookings
                 WHERE starts_at <= :time_start
                 AND ends_at > :time_end
-                AND user_id = :user_id',
+                AND user_id = :user_id
+                AND status = "active"',
                 [
                     'time_start' => $now,
                     'time_end'   => $now,
